@@ -17,5 +17,17 @@ public interface Storage {
     /** 刪除最後上線日早於 beforeDay 的玩家資料，回傳刪除筆數。 */
     int purge(long beforeDay) throws Exception;
 
+    /** 是否沒有任何玩家資料（搬移前檢查，避免重複）。 */
+    boolean isEmpty() throws Exception;
+
+    /** 逐筆讀出所有玩家資料（搬移用）。 */
+    void forEach(Entry consumer) throws Exception;
+
     void close();
+
+    /** 一筆玩家資料。 */
+    @FunctionalInterface
+    interface Entry {
+        void accept(UUID uuid, String data, long lastSeenDay) throws Exception;
+    }
 }

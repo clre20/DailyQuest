@@ -71,6 +71,36 @@ public final class YamlStorage implements Storage {
     }
 
     @Override
+    public boolean isEmpty() throws IOException {
+        if (!Files.isDirectory(dir)) {
+            return true;
+        }
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.yml")) {
+            return !ds.iterator().hasNext();
+        }
+    }
+
+    @Override
+    public void forEach(Entry consumer) throws Exception {
+        if (!Files.isDirectory(dir)) {
+            return;
+        }
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir, "*.yml")) {
+            for (Path p : ds) {
+                String name = p.getFileName().toString();
+                UUID id;
+                try {
+                    id = UUID.fromString(name.substring(0, name.length() - 4));
+                } catch (IllegalArgumentException e) {
+                    continue;
+                }
+                long day = Files.getLastModifiedTime(p).toInstant().atZone(zone).toLocalDate().toEpochDay();
+                consumer.accept(id, Files.readString(p, StandardCharsets.UTF_8), day);
+            }
+        }
+    }
+
+    @Override
     public void close() {
         // 沒有需要關閉的資源
     }

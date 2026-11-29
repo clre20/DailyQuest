@@ -5,7 +5,8 @@ import clre20.dailyQuest.config.Messages;
 import clre20.dailyQuest.config.PluginConfig;
 import clre20.dailyQuest.config.YamlFiles;
 import clre20.dailyQuest.data.DataManager;
-import clre20.dailyQuest.data.SqliteStorage;
+import clre20.dailyQuest.data.SqlStorage;
+import clre20.dailyQuest.data.SqlStore;
 import clre20.dailyQuest.data.Storage;
 import clre20.dailyQuest.data.YamlStorage;
 import clre20.dailyQuest.economy.Economies;
@@ -145,16 +146,50 @@ public final class DailyQuest extends JavaPlugin {
         defs = new Definitions(tiers, tasks, streak, rewardsYml, getLogger());
     }
 
+    /** yaml、sqlite、mysql 對應的儲存方式（還沒初始化）。 */
+    private Storage newStorage(String type) {
+        if (type.equals("yaml")) {
+            return new YamlStorage(getDataFolder().toPath(), settings.zone);
+        }
+        SqlStore.Settings s = SqlStore.Settings.load(this, settings.storageSection, "data.db", "dailyquest_")
+                .withType(type.equals("mysql") ? SqlStore.Type.MYSQL : SqlStore.Type.SQLITE);
+        return new SqlStorage(s);
+    }
+
+    /**
+     * 開啟設定的儲存方式。上次用的方式（database-state.yml）與設定不同時，先把舊資料全部搬過來
+     * （新的儲存是空的才搬，不會覆蓋或重複）。只在啟動時執行一次。
+     */
     private Storage createStorage() {
-        if (settings.storageType.equals("sqlite")) {
-            SqliteStorage s = new SqliteStorage(getDataFolder().toPath());
-            try {
-                s.init();
-                return s;
-            } catch (Exception e) {
-                getLogger().log(Level.SEVERE, "Cannot open SQLite database, falling back to YAML", e);
-                s.close();
+        String type = settings.storageType;
+        java.io.File stateFile = new java.io.File(getDataFolder(), "database-state.yml");
+        YamlConfiguration state = YamlConfiguration.loadConfiguration(stateFile);
+        String last = state.getString("type");
+        if (last == null) {
+            // 還沒有紀錄：依現有的資料判斷上次用哪一種
+            if (new java.io.File(getDataFolder(), "data.db").isFile()) {
+                last = "sqlite";
+            } else {
+                java.io.File[] files = new java.io.File(getDataFolder(), "data").listFiles((d, n) -> n.endsWith(".yml"));
+                last = files != null && files.length > 0 ? "yaml" : type;
             }
+        }
+        Storage target = newStorage(type);
+        try {
+            target.init();
+            if (!last.equals(type)) {
+                migrate(last, type, target);
+            }
+            state.set("type", type);
+            try {
+                state.save(stateFile);
+            } catch (java.io.IOException e) {
+                getLogger().warning("Cannot write database-state.yml: " + e.getMessage());
+            }
+            return target;
+        } catch (Exception e) {
+            getLogger().log(Level.SEVERE, "Cannot open " + type + " storage, falling back to YAML (data is not migrated)", e);
+            target.close();
         }
         YamlStorage y = new YamlStorage(getDataFolder().toPath(), settings.zone);
         try {
@@ -163,6 +198,27 @@ public final class DailyQuest extends JavaPlugin {
             getLogger().log(Level.SEVERE, "Cannot create data folder", e);
         }
         return y;
+    }
+
+    /** 把舊儲存方式的資料搬到新的（新的必須是空的）。 */
+    private void migrate(String from, String to, Storage target) throws Exception {
+        if (!target.isEmpty()) {
+            getLogger().warning("storage changed from " + from + " to " + to
+                    + ", but the new storage already has data; skipped migration");
+            return;
+        }
+        Storage source = newStorage(from);
+        try {
+            source.init();
+            int[] n = {0};
+            source.forEach((uuid, data, day) -> {
+                target.save(uuid, data, day);
+                n[0]++;
+            });
+            getLogger().info("Migrated " + n[0] + " players from " + from + " to " + to);
+        } finally {
+            source.close();
+        }
     }
 
     /** /dq reload：重新讀取所有設定檔（儲存方式要重開服才會換）。 */

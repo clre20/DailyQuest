@@ -62,6 +62,8 @@ public final class PluginConfig {
     public final int pendingMax;
 
     public final String storageType;
+    /** config.yml 的 storage 區段（SQLite 檔名與 MySQL 連線設定）。 */
+    public final org.bukkit.configuration.ConfigurationSection storageSection;
     public final int autosaveSeconds;
     public final int purgeInactiveDays;
 
@@ -138,8 +140,9 @@ public final class PluginConfig {
 
         pendingMax = clamp(c.getInt("pending-items.max", 100), 0, 1000);
 
-        String st = c.getString("storage.type", "yaml").toLowerCase(Locale.ROOT);
-        storageType = st.equals("sqlite") ? "sqlite" : "yaml";
+        String st = c.getString("storage.type", "sqlite").toLowerCase(Locale.ROOT).trim();
+        storageType = st.equals("yaml") || st.equals("mysql") ? st : st.equals("mariadb") ? "mysql" : "sqlite";
+        storageSection = c.getConfigurationSection("storage");
         autosaveSeconds = clamp(c.getInt("storage.autosave-seconds", 300), 30, 3600);
         purgeInactiveDays = clamp(c.getInt("storage.purge-inactive-days", 0), 0, 3650);
 
