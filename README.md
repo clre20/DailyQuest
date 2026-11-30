@@ -117,6 +117,21 @@ novice:
 | `rewards.yml` | 當天全部完成、每次蓋章的獎勵 |
 | `tasks.yml` | 各階級的任務池 |
 
+`config.yml` 主要區段：
+
+| 區段 | 說明 |
+|---|---|
+| `daily` | 時區、每日重置時間、每日任務數、重抽次數、蓋章門檻、自動領獎、升階廣播 |
+| `makeup` | 補簽規則：最多補幾天、中斷後幾天內可補、補上的天數是否算連勝、登入提示 |
+| `anti-abuse` | 防刷：創造模式、自己放的方塊、生怪磚與生怪蛋的生物、自己丟出的物品不算進度 |
+| `disabled-worlds` | 不計算任務進度的世界 |
+| `progress` | 距離與在線時間的取樣間隔、ActionBar 顯示、各種音效 |
+| `economy` | Vault 與第二貨幣（ExcellentEconomy 或後台指令） |
+| `pending-items` | 背包滿時待領取物品的上限 |
+| `storage` | `sqlite`、`mysql` 或 `yaml`（改了要重開服，換類型時自動搬資料）、定時存檔、清除不活躍玩家 |
+| `gui` | 選單填充物品、防連點間隔、格子物品 |
+| `update-checker` | `check-on-startup` 啟動時檢查更新、`notify-on-join` 管理員登入提醒 |
+
 ## PlaceholderAPI
 
 | 變數 | 說明 |
@@ -135,45 +150,157 @@ novice:
 
 - Paper 26.1 以上、Java 25
 - 選用：Vault＋經濟插件、ExcellentEconomy、PlaceholderAPI
+
 ---
 
-# DailyQuest (English)
+# DailyQuest
 
-DailyQuest is a daily quest plugin designed for Paper 26.x servers. Players receive 10 quests daily from their tier's quest pool, and completing 5 quests stamps their "Stamp Map", building up a win-streak. Completing maps advances players through 10 progression tiers (Novice to Creator). Missed days can be recovered using catch-up tickets. All interactions happen within an intuitive chest GUI with left-clicks, and all values are fully configurable.
+DailyQuest is a daily quest plugin for Paper 26.x. Every day each player draws 10 quests from their tier's quest pool; finishing 5 in a day stamps one square on the "stamp map" and adds to their streak. A full map moves the player up a tier, from Novice all the way to Creator, and a broken streak can be recovered with make-up tickets. Everything is done with left clicks in chest menus, and every value can be changed in the config files.
 
-> **Update Checker Notice**: When [HttpHub](https://github.com/clre20/HttpHub) is installed on the server, update checking and admin login alerts are handled centrally by HttpHub via virtual threads, eliminating redundant threads and network connections.
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
-- **Daily Quests**
-  - Weighted selection of 10 non-duplicate quests daily, resetting at 00:00 (timezone & reset time configurable).
-  - 5 daily re-rolls to swap a single quest for another from the same tier.
-  - 34 quest types: Mine, Place, Harvest, Kill, Craft, Smelt, Fish, Breed, Tame, Shear, Milk, Trade, Enchant, Anvil, Smith, Brew, Consume, Pick-up, Shoot, Throw, Exp, Level-up, Jump, Sleep, Raid, Walk, Sprint, Swim, Climb, Boat, Minecart, Ride, Elytra, and Playtime.
-  - Targets support materials, entities, and tags (e.g. `#minecraft:logs`).
-- **Dual Progression Paths**
-  - Progression Map (Stamp Map): 10 tiers starting with 20 tiles (+5 per tier). Every tile has configurable rewards.
-  - Win-Streak Path: 50 milestones with periodic rewards and custom milestone prizes.
-- **Catch-up Tickets**
-  - Stored numerically without physical items, preventing duplication or trade exploits.
-  - Login alerts when a streak is broken; players click to patch missed days.
+- **Daily quests**
+  - 10 unique quests drawn by weight every day (count configurable), reset at 00:00 Taiwan time (time zone and time configurable)
+  - 5 re-rolls a day, each swapping one quest for another from the same tier; quests already shown or completed that day won't come back
+  - 34 quest types: mine, place, harvest, kill, craft, smelt, fish, breed, tame, shear, milk, trade, enchant, anvil, smithing, brew, eat/drink, pick up, shoot, throw, experience, level up, jump, sleep, raid, walk, sprint, swim, climb, boat, minecart, ride, elytra and play time
+  - Targets can be materials, mobs or tags (e.g. `#minecraft:logs`)
+- **Two reward paths**
+  - Progress path (stamp map): 10 tiers, 20 squares for Novice and 5 more per tier; every square can have a reward, and the last square is the tier's finale. A full map moves you up automatically; the last tier stops when full, and newly added tiers continue on from it
+  - Streak path: 50 squares by default, with rewards every N days and on specific days; at the end it can restart or stop
+- **Make-up tickets**
+  - Just a number, not an item, so they can't be duplicated or traded
+  - Players are told on login when their streak breaks and use a ticket themselves on the streak path with a left click; how many days can be made up and the deadline are configurable
 - **Rewards**
-  - Supports Vault money, secondary currency (ExcellentEconomy), catch-up tickets, items (with NBT / Components), and console commands.
-  - Full inventory overflow protection: excess items go into a pending claim list.
-- **Anti-Exploit Protections**
-  - Player-placed blocks, generator-created blocks, spawners, spawn-egg mobs, dropped items, and Creative mode actions do not count.
-- **Admin Dashboard**
-  - `/dq admin` opens an interactive player dashboard to adjust stamps, streaks, tickets, and complete quests.
-
-## Requirements
-
-- Paper 26.3 (Stable) or higher (Java 25).
-- Vault & Economy plugin.
+  - Money (Vault, e.g. TheosisEconomy), a second currency (ExcellentEconomy, penguin coins `penguin` by default), make-up tickets, items (NBT / component strings) and console commands, in any mix
+  - If the inventory is full, items go to a pending list instead of dropping on the ground
+  - Rewards for finishing every quest of the day, for each stamp, for map squares, for tier-ups and for streak milestones
+- **Anti-farming**
+  - Blocks you placed yourself or blocks from stone generators don't count when mined
+  - Mobs from spawners or spawn eggs don't count; picking up items you dropped doesn't count; creative mode doesn't count
+  - Worlds can be excluded from progress
+- **Performance**
+  - Every event first checks whether any online player has that quest type, and returns right away if not
+  - Distance and play time are sampled from statistics on a timer; there's no movement listener
+  - In-memory cache with dirty flags, written in batches on one I/O thread; SQLite (default), MySQL or YAML, and data is moved automatically when you switch
+- **Admin menu**
+  - `/dq admin` opens a list of online players; left-click a head to open that player's panel
+  - The panel switches tiers, adjusts stamps, streak and tickets with -10 / -1 / +1 / +10 buttons, re-rolls today's quests and completes quests
+  - `/dq admin <player>` manages offline players and writes straight to their data; permissions are re-checked on every click
+  - Text commands remain for the console and command blocks
+- **Other**
+  - PlaceholderAPI placeholders, action bar progress and sounds
+  - Checks GitHub Releases for updates on startup and with `/dq version`, cached for 10 minutes
 
 ## Commands & Permissions
 
-| Command | Description | Sender | Permission | Default |
+| Command | Description | Executor | Permission Node | Default |
 |---|---|---|---|---|
-| `/dq` | Open Daily Quest GUI | Player | `dailyquest.use` | Everyone |
-| `/dq admin` | Open admin GUI | Player / Console | `dailyquest.admin` | OP |
-| `/dq version` | Check version and updates | Player / Console | `dailyquest.version` | OP |
-| `/dq reload` | Reload configuration | Player / Console | `dailyquest.reload` | OP |
+| `/dq` | Open the daily quest menu | Player | `dailyquest.use` | Everyone |
+| `/dq map` | Open the stamp map | Player | `dailyquest.use` | Everyone |
+| `/dq streak` | Open the streak path (make-up tickets are used here) | Player | `dailyquest.use` | Everyone |
+| `/dq help` | Command help | Player / Console | `dailyquest.help` | Everyone |
+| `/dq version` | Check for updates; admins get a notice 3 seconds after joining when one is out | Player / Console | `dailyquest.version` | OP |
+| `/dq reload` | Reload every config file | Player / Console | `dailyquest.admin.reload` | OP |
+| `/dq admin` | Open the admin menu (online players) | Player | `dailyquest.admin.manage` | OP |
+| `/dq admin <player>` | Open a player's admin panel (offline too) | Player | `dailyquest.admin.manage` | OP |
+| `/dq admin help` | Show all text admin commands | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin info <player>` | Show player data | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin reset <player>` | Re-roll today's quests | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin complete <player> <number>` | Complete a quest | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin settier <player> <tier ID>` | Set the tier | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin setstamps <player> <amount>` | Set stamps in the current tier | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin setstreak <player> <days>` | Set the streak | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin ticket <give\|take\|set> <player> <amount>` | Make-up tickets | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin itemstring` | Get the reward string of the item in your hand | Player | `dailyquest.admin.manage` | OP |
+
+> `/dq` is an alias of `/dailyquest`. `dailyquest.admin` includes every permission. Offline players work with `info`, `settier`, `setstamps`, `setstreak` and `ticket` (they must have joined before).
+
+## Usage Examples
+
+### 1. Use an enchanted item as a reward
+
+```bash
+# Hold the item and run this; click the string in chat to copy it
+/dq admin itemstring
+```
+
+Paste the copied string into `items` in `tiers.yml`, `streak.yml` or `rewards.yml`:
+
+```yaml
+items:
+  - item: 'minecraft:diamond_sword[enchantments={levels:{"minecraft:sharpness":5}}]'
+    amount: 1
+```
+
+### 2. Add a quest
+
+Add this under a tier in `tasks.yml`:
+
+```yaml
+novice:
+  copper:
+    type: BREAK_BLOCK
+    targets: ['#minecraft:copper_ores']
+    amount: 16
+    display: '&fMine %amount% copper ore'
+    icon: COPPER_ORE
+    reward:
+      money: 30
+```
+
+```bash
+/dq reload
+```
+
+### 3. Give make-up tickets from a shop
+
+```bash
+/dq admin ticket give Steve 1
+```
+
+## Configuration
+
+| File | Contents |
+|---|---|
+| `config.yml` | Daily quest count, re-rolls, stamp threshold, time zone, make-up rules, anti-farming, economy, storage, menu look, update checks (auto-filled) |
+| `messages.yml` | All text (Traditional Chinese, auto-filled) |
+| `tiers.yml` | Tiers, square counts, square rewards, default quest rewards per tier |
+| `streak.yml` | Streak path length, what happens at the end, milestone rewards |
+| `rewards.yml` | Rewards for finishing every quest of the day and for each stamp |
+| `tasks.yml` | Quest pools per tier |
+
+Main sections of `config.yml`:
+
+| Section | Description |
+|---|---|
+| `daily` | Time zone, daily reset time, quests per day, re-rolls, stamp threshold, auto-claim, tier-up broadcast |
+| `makeup` | Make-up rules: max days, how long after a break you can still make up, whether made-up days count toward the streak, login notice |
+| `anti-abuse` | Anti-farming: creative mode, your own placed blocks, spawner and spawn-egg mobs, and your own thrown items don't count |
+| `disabled-worlds` | Worlds where quest progress doesn't count |
+| `progress` | Sampling interval for distance and play-time quests, ActionBar display, sounds |
+| `economy` | Vault and a second currency (ExcellentEconomy or a console command) |
+| `pending-items` | Cap on items waiting to be claimed when the inventory is full |
+| `storage` | `sqlite`, `mysql` or `yaml` (needs a restart; data is moved when switching), autosave, purge inactive players |
+| `gui` | Menu filler item, click cooldown, square items |
+| `update-checker` | `check-on-startup` checks for updates on start, `notify-on-join` notifies admins on join |
+
+## PlaceholderAPI
+
+| Placeholder | Description |
+|---|---|
+| `%dailyquest_tier%` | Tier name |
+| `%dailyquest_tier_id%` / `%dailyquest_tier_index%` | Tier ID / tier number |
+| `%dailyquest_stamps%` / `%dailyquest_stamps_required%` | Stamps in this tier / stamps needed |
+| `%dailyquest_streak%` / `%dailyquest_best_streak%` | Streak / best streak |
+| `%dailyquest_completed%` / `%dailyquest_total%` | Quests completed today / quest count |
+| `%dailyquest_rerolls_left%` | Re-rolls left |
+| `%dailyquest_tickets%` | Make-up tickets |
+| `%dailyquest_stamped_today%` | Whether today is stamped |
+| `%dailyquest_streak_broken%` / `%dailyquest_patch_cost%` | Whether the streak is broken and can be made up / tickets needed |
+
+## Requirements
+
+- Paper 26.1+ and Java 25
+- Optional: Vault with an economy plugin, ExcellentEconomy, PlaceholderAPI
