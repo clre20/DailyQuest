@@ -53,7 +53,7 @@ public final class Definitions {
                 }
                 ConfigurationSection s = ts.getConfigurationSection(id);
                 if (s == null || !validId(id)) {
-                    log.warning("tiers.yml: invalid tier '" + id + "'");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("tier-invalid", "tier", id));
                     continue;
                 }
                 String where = "tiers.yml " + id;
@@ -64,7 +64,7 @@ public final class Definitions {
                     for (String k : cr.getKeys(false)) {
                         Integer cell = parseInt(k);
                         if (cell == null || cell < 1 || cell > cells) {
-                            log.warning(where + ": cell-rewards '" + k + "' is not between 1 and " + cells);
+                            log.warning(clre20.dailyQuest.config.ConsoleText.t("cell-reward-range", "where", where, "key", k, "max", cells));
                             continue;
                         }
                         cellRewards.put(cell, RewardSet.parse(cr.getConfigurationSection(k), where + " cell " + k, log));
@@ -79,7 +79,7 @@ public final class Definitions {
             }
         }
         if (list.isEmpty()) {
-            log.severe("tiers.yml has no valid tier, a default one is used");
+            log.severe(clre20.dailyQuest.config.ConsoleText.t("tiers-empty"));
             Tier t = new Tier("default", 0, "&fDefault", Material.PAPER, 20, RewardSet.EMPTY, Map.of());
             list.add(t);
             byId.put(t.id(), t);
@@ -98,24 +98,24 @@ public final class Definitions {
                 continue;
             }
             if (!tierById.containsKey(tierId)) {
-                log.warning("tasks.yml: tier '" + tierId + "' is not in tiers.yml, skipped");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("task-tier-unknown", "tier", tierId));
                 continue;
             }
             List<TaskDef> pool = new ArrayList<>();
             for (String id : tierSec.getKeys(false)) {
                 if (pool.size() >= MAX_TASKS_PER_TIER) {
-                    log.warning("tasks.yml " + tierId + ": more than " + MAX_TASKS_PER_TIER + " tasks, the rest are ignored");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("task-too-many", "tier", tierId, "max", MAX_TASKS_PER_TIER));
                     break;
                 }
                 ConfigurationSection s = tierSec.getConfigurationSection(id);
                 String where = "tasks.yml " + tierId + "." + id;
                 if (s == null || !validId(id)) {
-                    log.warning(where + ": invalid task id");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("task-id-invalid", "where", where));
                     continue;
                 }
                 TaskType type = TaskType.parse(s.getString("type"));
                 if (type == null) {
-                    log.warning(where + ": unknown type '" + s.getString("type") + "'");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("task-type-unknown", "where", where, "type", s.getString("type")));
                     continue;
                 }
                 Set<Material> mats = null;
@@ -125,13 +125,13 @@ public final class Definitions {
                     if (type.target == TaskType.Target.MATERIAL) {
                         mats = parseMaterials(targets, type, where, log);
                         if (mats.isEmpty()) {
-                            log.warning(where + ": no valid target, task skipped");
+                            log.warning(clre20.dailyQuest.config.ConsoleText.t("task-no-target", "where", where));
                             continue;
                         }
                     } else if (type.target == TaskType.Target.ENTITY) {
                         ents = parseEntities(targets, where, log);
                         if (ents.isEmpty()) {
-                            log.warning(where + ": no valid target, task skipped");
+                            log.warning(clre20.dailyQuest.config.ConsoleText.t("task-no-target", "where", where));
                             continue;
                         }
                     }
@@ -158,7 +158,7 @@ public final class Definitions {
         for (Tier t : tiers) {
             List<TaskDef> pool = byTier.getOrDefault(t.id(), List.of());
             if (pool.isEmpty()) {
-                log.warning("tasks.yml: tier '" + t.id() + "' has no task");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("tier-no-task", "tier", t.id()));
             }
         }
         tasks = Map.copyOf(all);
@@ -175,7 +175,7 @@ public final class Definitions {
             for (String k : dr.getKeys(false)) {
                 Integer d = parseInt(k);
                 if (d == null || d < 1 || d > length) {
-                    log.warning("streak.yml: day-rewards '" + k + "' is not between 1 and " + length);
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("day-reward-range", "key", k, "max", length));
                     continue;
                 }
                 dayRewards.put(d, RewardSet.parse(dr.getConfigurationSection(k), "streak.yml day " + k, log));
@@ -239,7 +239,7 @@ public final class Definitions {
                     tag = Bukkit.getTag(blocks ? Tag.REGISTRY_ITEMS : Tag.REGISTRY_BLOCKS, key, Material.class);
                 }
                 if (tag == null) {
-                    log.warning(where + ": unknown tag '" + s + "'");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("unknown-tag", "where", where, "value", s));
                 } else {
                     out.addAll(tag.getValues());
                 }
@@ -247,7 +247,7 @@ public final class Definitions {
             }
             Material m = Material.matchMaterial(s);
             if (m == null) {
-                log.warning(where + ": unknown material '" + s + "'");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("unknown-material", "where", where, "value", s));
             } else {
                 out.add(m);
             }
@@ -263,7 +263,7 @@ public final class Definitions {
                 NamespacedKey key = NamespacedKey.fromString(s.substring(1));
                 Tag<EntityType> tag = key == null ? null : Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES, key, EntityType.class);
                 if (tag == null) {
-                    log.warning(where + ": unknown entity tag '" + raw + "'");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("unknown-entity-tag", "where", where, "value", raw));
                 } else {
                     out.addAll(tag.getValues());
                 }
@@ -272,7 +272,7 @@ public final class Definitions {
             NamespacedKey key = NamespacedKey.fromString(s);
             EntityType e = key == null ? null : Registry.ENTITY_TYPE.get(key);
             if (e == null || e == EntityType.UNKNOWN) {
-                log.warning(where + ": unknown entity '" + raw + "'");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("unknown-entity", "where", where, "value", raw));
             } else {
                 out.add(e);
             }

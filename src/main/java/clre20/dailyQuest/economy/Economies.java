@@ -61,13 +61,13 @@ public final class Economies {
         if (eco == null) {
             if (!warnedVault) {
                 warnedVault = true;
-                plugin.getLogger().warning("Money reward skipped: Vault or an economy plugin is not available");
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("money-skipped"));
             }
             return false;
         }
         String error = eco.deposit(p, amount);
         if (error != null) {
-            plugin.getLogger().warning("Vault deposit to " + p.getName() + " failed: " + error);
+            plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("vault-deposit-failed", "player", p.getName(), "reason", error));
             return false;
         }
         return true;
@@ -110,10 +110,9 @@ public final class Economies {
                 if (Boolean.TRUE.equals(ok)) {
                     return true;
                 }
-                plugin.getLogger().warning("ExcellentEconomy deposit of '" + cfg.currencyId + "' to "
-                        + p.getName() + " returned false (wrong currency-id?)");
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("ee-deposit-false", "currency", cfg.currencyId, "player", p.getName()));
             } catch (ReflectiveOperationException | RuntimeException e) {
-                plugin.getLogger().warning("ExcellentEconomy API call failed: " + e);
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("ee-call-failed", "reason", e));
                 eeApi = null;
                 eeDeposit = null;
             }
@@ -126,8 +125,7 @@ public final class Economies {
         if (cmd == null || cmd.isBlank()) {
             if (!warnedCurrency) {
                 warnedCurrency = true;
-                plugin.getLogger().warning("Second currency reward skipped: ExcellentEconomy API not available and "
-                        + "economy.second-currency.fallback-command is empty");
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("second-currency-skipped"));
             }
             return false;
         }
@@ -163,10 +161,10 @@ public final class Economies {
                 Method m = c.getMethod("deposit", Player.class, String.class, double.class);
                 eeApi = rsp.getProvider();
                 eeDeposit = m;
-                plugin.getLogger().info("Hooked into ExcellentEconomy API");
+                plugin.getLogger().info(clre20.dailyQuest.config.ConsoleText.t("ee-hooked"));
                 return true;
             } catch (NoSuchMethodException e) {
-                plugin.getLogger().warning("ExcellentEconomyAPI#deposit(Player, String, double) not found");
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("ee-method-missing"));
             }
         }
         return false;

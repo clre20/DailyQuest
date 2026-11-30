@@ -85,7 +85,7 @@ public final class PluginConfig {
         try {
             z = ZoneId.of(c.getString("daily.timezone", "Asia/Taipei"));
         } catch (DateTimeException e) {
-            log.warning("daily.timezone is invalid, using Asia/Taipei");
+            log.warning(ConsoleText.t("timezone-invalid"));
             z = ZoneId.of("Asia/Taipei");
         }
         zone = z;
@@ -93,7 +93,7 @@ public final class PluginConfig {
         try {
             t = LocalTime.parse(c.getString("daily.reset-time", "00:00"));
         } catch (DateTimeParseException e) {
-            log.warning("daily.reset-time is invalid, using 00:00");
+            log.warning(ConsoleText.t("reset-time-invalid"));
             t = LocalTime.MIDNIGHT;
         }
         resetTime = t.withSecond(0).withNano(0);
@@ -157,7 +157,7 @@ public final class PluginConfig {
 
         String repo = c.getString("update-checker.repository", "clre20/DailyQuest").trim();
         if (!repo.isEmpty() && !REPO.matcher(repo).matches()) {
-            log.warning("update-checker.repository is not Owner/Repo, update check disabled");
+            log.warning(ConsoleText.t("repository-invalid"));
             repo = "";
         }
         updateRepository = repo;

@@ -81,7 +81,7 @@ public final class RewardService {
             try {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line);
             } catch (RuntimeException e) {
-                plugin.getLogger().log(Level.WARNING, "Reward command failed: " + line, e);
+                plugin.getLogger().log(Level.WARNING, clre20.dailyQuest.config.ConsoleText.t("reward-command-failed", "command", line), e);
             }
         }
         d.dirty = true;
@@ -101,7 +101,7 @@ public final class RewardService {
             try {
                 item = ItemStack.deserializeBytes(Base64.getDecoder().decode(b64));
             } catch (RuntimeException e) {
-                plugin.getLogger().warning("Removed an unreadable pending item of " + p.getName());
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("pending-unreadable", "player", p.getName()));
                 it.remove();
                 d.dirty = true;
                 continue;

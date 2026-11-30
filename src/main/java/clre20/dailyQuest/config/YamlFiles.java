@@ -43,7 +43,7 @@ public final class YamlFiles {
                 }
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "Cannot read default " + name, e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", name), e);
         }
         return def;
     }
@@ -99,9 +99,9 @@ public final class YamlFiles {
                 Files.copy(file.toPath(), new File(plugin.getDataFolder(), name + ".bak").toPath(),
                         StandardCopyOption.REPLACE_EXISTING);
                 defaults.save(file);
-                plugin.getLogger().info("Updated " + name + " (missing entries added, backup: " + name + ".bak)");
+                plugin.getLogger().info(ConsoleText.t("yaml-filled", "file", name));
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Cannot write " + name, e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", name), e);
             }
         }
         return defaults;
@@ -135,7 +135,7 @@ public final class YamlFiles {
             // 備份失敗也繼續，至少讓插件能啟動
         }
         // 這時訊息檔可能還沒讀到，所以這條警告固定用英文
-        plugin.getLogger().severe(file.getName() + " is invalid (" + e.getMessage()
-                + "). Backed up as " + target + " and default values are used.");
+        plugin.getLogger().severe(ConsoleText.t("yaml-broken", "file", file.getName(), "reason", e.getMessage(),
+                "backup", target));
     }
 }

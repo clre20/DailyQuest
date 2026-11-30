@@ -60,8 +60,7 @@ public final class DataManager {
             try {
                 data = PlayerData.deserialize(uuid, storage.load(uuid), typeCount);
             } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Cannot load data of " + uuid
-                        + ", the player gets temporary empty data and nothing is saved for this session", e);
+                plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-load-failed", "uuid", uuid), e);
                 data = new PlayerData(uuid, typeCount);
                 data.readOnly = true;
             }
@@ -118,7 +117,7 @@ public final class DataManager {
                 change.accept(d);
                 storage.save(uuid, d.serialize(), d.lastSeenDay);
             } catch (Exception e) {
-                plugin.getLogger().log(Level.SEVERE, "Cannot modify data of " + uuid, e);
+                plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-modify-failed", "uuid", uuid), e);
                 return;
             }
             runMain(() -> {
@@ -137,10 +136,10 @@ public final class DataManager {
             try {
                 int n = storage.purge(beforeDay);
                 if (n > 0) {
-                    plugin.getLogger().info("Removed data of " + n + " inactive players");
+                    plugin.getLogger().info(clre20.dailyQuest.config.ConsoleText.t("purged", "count", n));
                 }
             } catch (Exception e) {
-                plugin.getLogger().log(Level.WARNING, "Cannot purge inactive data", e);
+                plugin.getLogger().log(Level.WARNING, clre20.dailyQuest.config.ConsoleText.t("purge-failed"), e);
             }
         });
     }
@@ -151,7 +150,7 @@ public final class DataManager {
         io.shutdown();
         try {
             if (!io.awaitTermination(15, TimeUnit.SECONDS)) {
-                plugin.getLogger().warning("I/O queue did not finish in 15 seconds");
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("io-timeout"));
                 io.shutdownNow();
             }
         } catch (InterruptedException e) {
@@ -171,7 +170,7 @@ public final class DataManager {
         try {
             storage.save(uuid, text, lastSeen);
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, "Cannot save data of " + uuid, e);
+            plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-save-failed", "uuid", uuid), e);
         }
     }
 

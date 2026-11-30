@@ -55,7 +55,7 @@ public final class RewardSet {
         if (rawItems != null) {
             for (Object o : rawItems) {
                 if (items.size() >= MAX_ITEMS) {
-                    log.warning(where + ": more than " + MAX_ITEMS + " items, the rest are ignored");
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("reward-too-many", "where", where, "max", MAX_ITEMS));
                     break;
                 }
                 ItemStack it = parseItem(o, where, log);
@@ -87,7 +87,7 @@ public final class RewardSet {
         if (o instanceof Map<?, ?> map) {
             Object item = map.get("item");
             if (item == null) {
-                log.warning(where + ": item entry without 'item'");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("reward-item-missing", "where", where));
                 return null;
             }
             spec = String.valueOf(item).trim();
@@ -129,7 +129,7 @@ public final class RewardSet {
             try {
                 stack = Bukkit.getItemFactory().createItemStack(spec);
             } catch (IllegalArgumentException e) {
-                log.warning(where + ": invalid item '" + shorten(spec) + "' (" + e.getMessage() + ")");
+                log.warning(clre20.dailyQuest.config.ConsoleText.t("reward-item-invalid", "where", where, "item", shorten(spec), "reason", e.getMessage()));
                 return null;
             }
         }

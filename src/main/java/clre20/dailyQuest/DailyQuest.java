@@ -88,10 +88,10 @@ public final class DailyQuest extends JavaPlugin {
             try {
                 papiUnregister = PapiHook.register(this);
                 if (papiUnregister != null) {
-                    getLogger().info("PlaceholderAPI placeholders registered");
+                    getLogger().info(clre20.dailyQuest.config.ConsoleText.t("papi-registered"));
                 }
             } catch (LinkageError e) {
-                getLogger().warning("Cannot register PlaceholderAPI placeholders: " + e);
+                getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("papi-failed", "reason", e));
             }
         }
 
@@ -108,8 +108,8 @@ public final class DailyQuest extends JavaPlugin {
         } else if (settings.updateCheckOnStartup && !settings.updateRepository.isEmpty()) {
             updates.logStartup();
         }
-        getLogger().info("Enabled: " + defs.tiers.size() + " tiers, " + defs.taskCount() + " tasks, storage "
-                + settings.storageType);
+        getLogger().info(clre20.dailyQuest.config.ConsoleText.t("enabled", "tiers", defs.tiers.size(), "tasks", defs.taskCount(), "storage",
+                settings.storageType));
     }
 
     @Override
@@ -218,18 +218,18 @@ public final class DailyQuest extends JavaPlugin {
             try {
                 state.save(stateFile);
             } catch (java.io.IOException e) {
-                getLogger().warning("Cannot write database-state.yml: " + e.getMessage());
+                getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("db-state-failed", "reason", e.getMessage()));
             }
             return target;
         } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Cannot open " + type + " storage, falling back to YAML (data is not migrated)", e);
+            getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("storage-open-failed", "type", type), e);
             target.close();
         }
         YamlStorage y = new YamlStorage(getDataFolder().toPath(), settings.zone);
         try {
             y.init();
         } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Cannot create data folder", e);
+            getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("data-folder-failed"), e);
         }
         return y;
     }
@@ -237,8 +237,7 @@ public final class DailyQuest extends JavaPlugin {
     /** 把舊儲存方式的資料搬到新的（新的必須是空的）。 */
     private void migrate(String from, String to, Storage target) throws Exception {
         if (!target.isEmpty()) {
-            getLogger().warning("storage changed from " + from + " to " + to
-                    + ", but the new storage already has data; skipped migration");
+            getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("storage-migrate-skip", "from", from, "to", to));
             return;
         }
         Storage source = newStorage(from);
@@ -249,7 +248,7 @@ public final class DailyQuest extends JavaPlugin {
                 target.save(uuid, data, day);
                 n[0]++;
             });
-            getLogger().info("Migrated " + n[0] + " players from " + from + " to " + to);
+            getLogger().info(clre20.dailyQuest.config.ConsoleText.t("storage-migrated", "count", n[0], "from", from, "to", to));
         } finally {
             source.close();
         }
@@ -260,7 +259,7 @@ public final class DailyQuest extends JavaPlugin {
         String oldStorage = settings.storageType;
         loadFiles();
         if (!oldStorage.equals(settings.storageType)) {
-            getLogger().warning("storage.type changed, restart the server to apply it");
+            getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("storage-restart"));
         }
         economies.reload(settings);
         rewards.reload(settings, messages);
