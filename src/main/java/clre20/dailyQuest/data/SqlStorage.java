@@ -84,6 +84,13 @@ public final class SqlStorage implements Storage {
     }
 
     @Override
+    public void recover() {
+        if (db != null) {
+            db.markSuspect();
+        }
+    }
+
+    @Override
     public void close() {
         if (db != null) {
             db.close();

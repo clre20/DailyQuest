@@ -25,6 +25,10 @@ public interface Storage {
 
     void close();
 
+    /** 寫入失敗後呼叫：讓下次寫入重新確認連線（資料庫用；檔案儲存不需要）。 */
+    default void recover() {
+    }
+
     /** 一筆玩家資料。 */
     @FunctionalInterface
     interface Entry {

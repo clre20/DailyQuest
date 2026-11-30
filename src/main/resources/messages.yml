@@ -440,3 +440,4 @@ console:
   reward-too-many: "{where}：超過 {max} 個物品，多的不使用"
   reward-item-missing: "{where}：物品項目缺少 item"
   reward-item-invalid: "{where}：物品「{item}」格式錯誤（{reason}）"
+  player-save-retry: "無法儲存玩家 {uuid} 的資料，{seconds} 秒後重試：{reason}"

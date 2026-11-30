@@ -166,11 +166,34 @@ public final class DataManager {
         storage.close();
     }
 
+    private static final long[] RETRY_SECONDS = {1, 2, 5, 10, 30};
+
+    /**
+     * 寫入一位玩家的完整資料。髒標記在送出前已清掉，所以失敗不能直接放棄（已領取的東西會變回可領）：
+     * 失敗時在同一條 I/O 執行緒上重試（1、2、5、10、30 秒後），後面的存檔會排在後面，不會打亂順序；
+     * 全部失敗才記錄嚴重錯誤。
+     */
     private void write(UUID uuid, String text, long lastSeen) {
-        try {
-            storage.save(uuid, text, lastSeen);
-        } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-save-failed", "uuid", uuid), e);
+        for (int attempt = 0; ; attempt++) {
+            try {
+                storage.save(uuid, text, lastSeen);
+                return;
+            } catch (Exception e) {
+                if (attempt >= RETRY_SECONDS.length) {
+                    plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-save-failed", "uuid", uuid), e);
+                    return;
+                }
+                plugin.getLogger().warning(clre20.dailyQuest.config.ConsoleText.t("player-save-retry", "uuid", uuid,
+                        "seconds", RETRY_SECONDS[attempt], "reason", e.getMessage()));
+                storage.recover();
+                try {
+                    Thread.sleep(RETRY_SECONDS[attempt] * 1000L);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    plugin.getLogger().log(Level.SEVERE, clre20.dailyQuest.config.ConsoleText.t("player-save-failed", "uuid", uuid), e);
+                    return;
+                }
+            }
         }
     }
 
