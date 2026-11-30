@@ -1,6 +1,6 @@
 # DailyQuest
 
-DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階級的任務池抽到 10 個任務，一天完成 5 個就能在「蓋章地圖」蓋一個章，同時累積連勝。地圖蓋滿就升到下一階，從新手一路到造物者；連勝中斷可以用補簽卷接回。所有操作都在箱子選單用左鍵完成，數值全部可以在設定檔修改。
+DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階級的任務池抽到 10 個任務，一天完成 5 個就能在「蓋章地圖」蓋一個章，同時累積連勝。地圖蓋滿就升到下一階，從新手一路到造物者；連勝中斷可以用補簽券接回。所有操作都在箱子選單用左鍵完成，數值全部可以在設定檔修改。
 
 
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
@@ -15,11 +15,11 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
 - **兩條獎勵路線**
   - 進度路線（蓋章地圖）：10 個階級，新手 20 格、每階多 5 格，每一格都能設獎勵，最後一格就是這一階的「底」；蓋滿自動升階，最後一階蓋滿後停住，加入新階級會自動接續
   - 連勝路線：預設 50 格，可設每隔幾天的固定獎勵與指定天數獎勵，走到底後可選擇重新開始或停住
-- **補簽卷**
+- **補簽券**
   - 只是數字，沒有實體物品，不會被複製或交易
   - 連勝中斷時登入提示，玩家自己到連勝路線左鍵補簽；可補天數、補簽期限都可設定
 - **獎勵**
-  - 錢（Vault，例如 TheosisEconomy）、第二貨幣（ExcellentEconomy，預設企鵝幣 `penguin`）、補簽卷、物品（支援 NBT／元件字串）、後台指令，可以混搭
+  - 錢（Vault，例如 TheosisEconomy）、第二貨幣（ExcellentEconomy，預設企鵝幣 `penguin`）、補簽券、物品（支援 NBT／元件字串）、後台指令，可以混搭
   - 背包滿時物品進入待領取清單，不會掉在地上
   - 當天全部完成、每次蓋章、地圖格子、升階、連勝里程碑都可以設獎勵
 - **防刷**
@@ -32,7 +32,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
   - 記憶體快取＋髒資料標記，定時批次寫入，單一 I/O 執行緒；SQLite（預設）、MySQL 或 YAML 可選；換類型後啟動時自動把舊資料搬過去
 - **管理選單**
   - `/dq admin` 開啟線上玩家列表，左鍵頭顱進入該玩家的面板
-  - 面板可切換階級、用 -10／-1／+1／+10 按鈕調整章數、連勝、補簽卷，重新抽今天的任務、直接完成任務
+  - 面板可切換階級、用 -10／-1／+1／+10 按鈕調整章數、連勝、補簽券，重新抽今天的任務、直接完成任務
   - `/dq admin <玩家>` 可管理離線玩家，修改直接寫入存檔；每次點擊都重新檢查權限
   - 文字指令保留給後台與指令方塊
 - **其他**
@@ -58,7 +58,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
 | `/dq admin settier <玩家> <階級ID>` | 設定階級 | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin setstamps <玩家> <數量>` | 設定本階章數 | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin setstreak <玩家> <天數>` | 設定連勝 | 玩家／後台 | `dailyquest.admin.manage` | OP |
-| `/dq admin ticket <give\|take\|set> <玩家> <數量>` | 補簽卷 | 玩家／後台 | `dailyquest.admin.manage` | OP |
+| `/dq admin ticket <give\|take\|set> <玩家> <數量>` | 補簽券 | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin itemstring` | 取得手上物品的獎勵字串 | 玩家 | `dailyquest.admin.manage` | OP |
 
 > `/dq` 是 `/dailyquest` 的別名。`dailyquest.admin` 包含所有權限。離線玩家也能用 `info`、`settier`、`setstamps`、`setstreak`、`ticket`（必須曾經進過伺服器）。
@@ -100,7 +100,7 @@ novice:
 /dq reload
 ```
 
-### 3. 從商店發補簽卷
+### 3. 從商店發補簽券
 
 ```bash
 /dq admin ticket give Steve 1
@@ -127,7 +127,7 @@ novice:
 | `%dailyquest_streak%`／`%dailyquest_best_streak%` | 連勝／最高連勝 |
 | `%dailyquest_completed%`／`%dailyquest_total%` | 今日完成數／任務數 |
 | `%dailyquest_rerolls_left%` | 剩餘重抽 |
-| `%dailyquest_tickets%` | 補簽卷 |
+| `%dailyquest_tickets%` | 補簽券 |
 | `%dailyquest_stamped_today%` | 今天是否已蓋章 |
 | `%dailyquest_streak_broken%`／`%dailyquest_patch_cost%` | 連勝是否中斷可補／補簽需要張數 |
 

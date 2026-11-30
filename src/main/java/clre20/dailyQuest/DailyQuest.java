@@ -56,6 +56,8 @@ public final class DailyQuest extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.dailyQuest.config.ConsoleText.init(this);
+        clre20.dailyQuest.data.SqlStore.setText(clre20.dailyQuest.config.ConsoleText::t);
         getDataFolder().mkdirs();
         loadFiles();
 
@@ -136,9 +138,41 @@ public final class DailyQuest extends JavaPlugin {
 
     // ------------------------------------------------------------ 設定
 
+    /** 舊版的「補簽卷」是錯字，改成「補簽券」並寫回 messages.yml。 */
+    private void fixTicketTypo(YamlConfiguration yaml) {
+        String wrong = "\u88dc\u7c3d\u5377";
+        String right = "\u88dc\u7c3d\u5238";
+        boolean changed = false;
+        for (String key : yaml.getKeys(true)) {
+            if (yaml.isString(key)) {
+                String v = yaml.getString(key, "");
+                if (v.contains(wrong)) {
+                    yaml.set(key, v.replace(wrong, right));
+                    changed = true;
+                }
+            } else if (yaml.isList(key)) {
+                java.util.List<String> list = yaml.getStringList(key);
+                if (list.stream().anyMatch(s -> s.contains(wrong))) {
+                    yaml.set(key, list.stream().map(s -> s.replace(wrong, right)).toList());
+                    changed = true;
+                }
+            }
+        }
+        if (changed) {
+            try {
+                yaml.save(new java.io.File(getDataFolder(), "messages.yml"));
+            } catch (java.io.IOException ignored) {
+                // 寫不回去時這次仍使用修正後的文字
+            }
+        }
+    }
+
     private void loadFiles() {
         settings = new PluginConfig(YamlFiles.loadMerged(this, "config.yml"), getLogger());
-        messages = new Messages(YamlFiles.loadMerged(this, "messages.yml"), YamlFiles.loadDefaults(this, "messages.yml"));
+        org.bukkit.configuration.file.YamlConfiguration loadedMessages = YamlFiles.loadMerged(this, "messages.yml");
+        fixTicketTypo(loadedMessages);
+        clre20.dailyQuest.config.ConsoleText.bind(loadedMessages);
+        messages = new Messages(loadedMessages, YamlFiles.loadDefaults(this, "messages.yml"));
         YamlConfiguration tiers = YamlFiles.loadUserFile(this, "tiers.yml");
         YamlConfiguration tasks = YamlFiles.loadUserFile(this, "tasks.yml");
         YamlConfiguration streak = YamlFiles.loadUserFile(this, "streak.yml");

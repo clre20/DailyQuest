@@ -31,7 +31,7 @@ permissions:
     description: 重新讀取設定檔
     default: op
   dailyquest.admin.manage:
-    description: 管理玩家資料（階級、章數、連勝、補簽卷等）
+    description: 管理玩家資料（階級、章數、連勝、補簽券等）
     default: op
   dailyquest.admin:
     description: 所有管理權限

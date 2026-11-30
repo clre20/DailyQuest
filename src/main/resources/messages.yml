@@ -45,7 +45,7 @@ help:
     - '&e/%label% admin settier <玩家> <階級ID> &7- 設定階級（章數歸零）'
     - '&e/%label% admin setstamps <玩家> <數量> &7- 設定本階章數'
     - '&e/%label% admin setstreak <玩家> <天數> &7- 設定連勝天數'
-    - '&e/%label% admin ticket <give|take|set> <玩家> <數量> &7- 補簽卷'
+    - '&e/%label% admin ticket <give|take|set> <玩家> <數量> &7- 補簽券'
     - '&e/%label% admin itemstring &7- 取得手上物品的獎勵字串'
 
 daily:
@@ -82,11 +82,11 @@ stamp:
 
 streak:
   increased: '&6✹ 連勝 &e%streak% &6天！'
-  broken-login: '&c你的連勝在 &e%prev% &c天時中斷了！&7使用 &e%cost% &7張補簽卷可以接回（你有 %tickets% 張），請輸入 &e/dq streak &7並點擊補簽。'
-  patched: '&a已使用 %cost% 張補簽卷，連勝恢復為 &e%streak% &a天！（剩餘 %tickets% 張）'
+  broken-login: '&c你的連勝在 &e%prev% &c天時中斷了！&7使用 &e%cost% &7張補簽券可以接回（你有 %tickets% 張），請輸入 &e/dq streak &7並點擊補簽。'
+  patched: '&a已使用 %cost% 張補簽券，連勝恢復為 &e%streak% &a天！（剩餘 %tickets% 張）'
   patch-none: '&7你的連勝沒有中斷，不需要補簽。'
   patch-expired: '&c這次中斷已經超過可以補簽的期限。'
-  patch-not-enough: '&c補簽卷不足：需要 %cost% 張，你只有 %tickets% 張。'
+  patch-not-enough: '&c補簽券不足：需要 %cost% 張，你只有 %tickets% 張。'
 
 reward:
   title-task: '&a獲得任務獎勵 &7- &f%task%'
@@ -97,7 +97,7 @@ reward:
   inventory-full: '&e背包已滿，物品已放進待領取清單（%count% 樣），到選單領取。'
   line-money: '&e  ✦ 錢 %amount%'
   line-currency: '&b  ✦ 企鵝幣 %amount%'
-  line-tickets: '&d  ✦ 補簽卷 x%amount%'
+  line-tickets: '&d  ✦ 補簽券 x%amount%'
   line-item: '&f  ✦ %item% &7x%amount%'
   # 有指令獎勵時顯示的說明（留空＝不顯示）
   line-command: '&7  ✦ 神秘獎勵'
@@ -119,7 +119,7 @@ gui:
         - '&7今日完成：&f%done%&7/&f%total% &8（完成 %threshold% 個就能蓋章）'
         - '&7今天已蓋章：%stamped%'
         - '&7連勝：&e%streak% &7天 &8（最高 %best%）'
-        - '&7補簽卷：&d%tickets% &7張'
+        - '&7補簽券：&d%tickets% &7張'
         - '&7剩餘重抽：&f%rerolls% &7次'
         - '&7距離重置：&f%reset%'
     no-tasks:
@@ -232,11 +232,11 @@ gui:
       lore:
         - '&7目前連勝：&e%streak% &7天'
         - '&7最高連勝：&f%best% &7天'
-        - '&7補簽卷：&d%tickets% &7張'
+        - '&7補簽券：&d%tickets% &7張'
         - '&7路線長度：&f%length% &7格'
         - '&7頁數：&f%page%&7/&f%pages%'
     patch:
-      name: '&d使用補簽卷'
+      name: '&d使用補簽券'
       lore:
         - '&c連勝在 &e%prev% &c天時中斷'
         - '&7中斷期間：&f%from% &7～ &f%to%'
@@ -260,7 +260,7 @@ gui:
     summary:
       - '&7階級：%tier% &7(%stamps%/%cells%)'
       - '&7連勝：&e%streak% &7(最高 %best%)  &7中斷前：&f%broken%'
-      - '&7補簽卷：&d%tickets%'
+      - '&7補簽券：&d%tickets%'
       - '&7今日：&f%done%/%total% &7完成，剩餘重抽 %rerolls% 次'
     list:
       title: '&8每日任務管理 - 線上玩家'
@@ -312,7 +312,7 @@ gui:
           - '&7兩側按鈕左鍵加減'
           - '&8會清除中斷紀錄，不會發放連勝獎勵'
       tickets:
-        name: '&f補簽卷：&d%value% &f張'
+        name: '&f補簽券：&d%value% &f張'
         lore:
           - '&7兩側按鈕左鍵加減'
       reset:
@@ -347,7 +347,7 @@ admin:
     - '&6===== %player% ====='
     - '&7階級：%tier% &7(%stamps%/%cells%)'
     - '&7連勝：&e%streak% &7(最高 %best%)  &7中斷前：&f%broken%'
-    - '&7補簽卷：&d%tickets%  &7待領物品：&f%pending%'
+    - '&7補簽券：&d%tickets%  &7待領物品：&f%pending%'
     - '&7今日：&f%done%/%total% &7完成，剩餘重抽 %rerolls% 次'
   info-task:
     - '&7 %index%. &f%task% &7%progress%/%amount% %state%'
@@ -361,9 +361,9 @@ admin:
   set-tier: '&a已將 %player% 設為 %tier%&a（章數歸零）。'
   set-stamps: '&a已將 %player% 的本階章數設為 %value%。'
   set-streak: '&a已將 %player% 的連勝設為 %value% 天。'
-  ticket-give: '&a已給 %player% %amount% 張補簽卷。'
-  ticket-take: '&a已扣除 %player% %amount% 張補簽卷。'
-  ticket-set: '&a已將 %player% 的補簽卷設為 %amount% 張。'
+  ticket-give: '&a已給 %player% %amount% 張補簽券。'
+  ticket-take: '&a已扣除 %player% %amount% 張補簽券。'
+  ticket-set: '&a已將 %player% 的補簽券設為 %amount% 張。'
   itemstring: '&a點擊複製：&f'
   itemstring-hover: '&7點擊複製到剪貼簿，貼到獎勵的 items 裡'
   itemstring-empty: '&c請先把物品拿在手上。'
@@ -384,3 +384,12 @@ update:
     - '&c檢查更新失敗：%error%'
   disabled:
     - '&7沒有設定 GitHub 倉庫，未檢查更新。'
+
+# 後台訊息
+console:
+  db-migrate-start: "資料庫從 {from} 改成 {to}，正在升級舊資料庫（{source}）並搬移資料…"
+  db-migrate-open-failed: "無法開啟舊資料庫（{source}）：{reason}。請修正連線設定，或把 database.type 改回 {from}"
+  db-state-failed: "無法寫入 database-state.yml：{reason}"
+  db-migrate-skip: "新資料庫的 {table} 已有 {count} 筆資料，不搬移（避免重複）"
+  db-migrate-failed: "搬移 {table} 失敗：{reason}"
+  db-migrate-done: "已搬移 {table}：{count} 筆"

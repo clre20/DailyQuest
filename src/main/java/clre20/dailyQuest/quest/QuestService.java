@@ -613,7 +613,7 @@ public final class QuestService {
 
     public enum PatchResult { OK, NONE, EXPIRED, NOT_ENOUGH }
 
-    /** 目前中斷需要幾張補簽卷；0＝沒有可補的中斷。 */
+    /** 目前中斷需要幾張補簽券；0＝沒有可補的中斷。 */
     public int patchCost(PlayerData d) {
         if (d.brokenPrev <= 0) return 0;
         long to = d.brokenTo != 0 ? d.brokenTo : today - 1;

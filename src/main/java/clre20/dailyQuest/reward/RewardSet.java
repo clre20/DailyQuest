@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * 一組獎勵：錢、第二貨幣、補簽卷、物品、指令，可以混搭。
+ * 一組獎勵：錢、第二貨幣、補簽券、物品、指令，可以混搭。
  * 物品在讀取設定時就解析好，發放時只複製。
  */
 public final class RewardSet {

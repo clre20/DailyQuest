@@ -13,7 +13,7 @@
 #  獎勵格式（可混搭，都可省略）：
 #    money: 100            錢（Vault）
 #    currency: 10          第二貨幣（config.yml 的 economy.second-currency）
-#    tickets: 1            補簽卷
+#    tickets: 1            補簽券
 #    items:                物品
 #      - 'diamond 2'       材質 數量
 #      - item: 'minecraft:diamond_sword[enchantments={levels:{"minecraft:sharpness":5}}]'
