@@ -1,26 +1,14 @@
 package clre20.dailyQuest.update;
 
 import clre20.dailyQuest.config.Messages;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
 /**
  * 向 GitHub Releases 檢查更新。
@@ -38,10 +26,8 @@ public final class UpdateChecker {
 
     private static final long CACHE_MS = 10 * 60_000L;
     private static final long FAIL_CACHE_MS = 60_000L;
-    private static final int MAX_BODY = 512 * 1024;
 
     private final JavaPlugin plugin;
-    private final ExecutorService executor;
     private final String current;
     private volatile String repository;
     private Messages msg;
@@ -55,11 +41,6 @@ public final class UpdateChecker {
         this.repository = repository;
         this.msg = msg;
         this.current = plugin.getPluginMeta().getVersion();
-        this.executor = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "DailyQuest-Update");
-            t.setDaemon(true);
-            return t;
-        });
     }
 
     public void reload(String repository, Messages msg) {
@@ -72,13 +53,8 @@ public final class UpdateChecker {
         this.msg = msg;
     }
 
+    /** 沒有常駐執行緒（查詢時才用一條虛擬執行緒），不需要關閉。 */
     public void shutdown() {
-        executor.shutdownNow();
-        try {
-            executor.awaitTermination(3, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 
     /** 取得結果（可能來自快取）。完成時在背景執行緒呼叫。 */
@@ -97,18 +73,14 @@ public final class UpdateChecker {
             return inFlight;
         }
         String repo = repository;
-        Supplier<Result> task = () -> fetch(repo);
-        try {
-            inFlight = CompletableFuture.supplyAsync(task, executor).thenApply(r -> {
-                synchronized (UpdateChecker.this) {
-                    cached = r;
-                    cachedAt = System.currentTimeMillis();
-                }
-                return r;
-            });
-        } catch (java.util.concurrent.RejectedExecutionException e) {
-            return CompletableFuture.completedFuture(new Result(Status.ERROR, null, null, "shutting down"));
-        }
+        inFlight = UpdateLookup.latest(repo, "DailyQuest/" + current).handle((latest, err) -> {
+            Result r = toResult(repo, latest, err);
+            synchronized (UpdateChecker.this) {
+                cached = r;
+                cachedAt = System.currentTimeMillis();
+            }
+            return r;
+        });
         return inFlight;
     }
 
@@ -117,45 +89,18 @@ public final class UpdateChecker {
         return cached;
     }
 
-    private Result fetch(String repo) {
-        String override = System.getProperty("dailyquest.update-api");
-        String api = override != null && !override.isBlank() ? override
-                : "https://api.github.com/repos/" + repo + "/releases/latest";
-        HttpURLConnection con = null;
-        try {
-            con = (HttpURLConnection) URI.create(api).toURL().openConnection();
-            con.setConnectTimeout(5000);
-            con.setReadTimeout(5000);
-            con.setInstanceFollowRedirects(true);
-            con.setRequestProperty("Accept", "application/vnd.github+json");
-            con.setRequestProperty("User-Agent", "DailyQuest/" + current);
-            int code = con.getResponseCode();
-            if (code == 404) {
-                return new Result(Status.NO_RELEASE, null, null, null);
-            }
-            if (code != 200) {
-                return new Result(Status.ERROR, null, null, "HTTP " + code);
-            }
-            String body;
-            try (InputStream in = con.getInputStream()) {
-                body = new String(in.readNBytes(MAX_BODY), StandardCharsets.UTF_8);
-            }
-            JsonObject json = JsonParser.parseString(body).getAsJsonObject();
-            JsonElement tagEl = json.get("tag_name");
-            if (tagEl == null || tagEl.isJsonNull()) {
-                return new Result(Status.NO_RELEASE, null, null, null);
-            }
-            String tag = strip(tagEl.getAsString());
-            JsonElement urlEl = json.get("html_url");
-            String url = urlEl == null || urlEl.isJsonNull() ? "https://github.com/" + repo + "/releases" : urlEl.getAsString();
-            int cmp = compare(tag, strip(current));
-            Status st = cmp > 0 ? Status.NEWER : cmp == 0 ? Status.LATEST : Status.DEV;
-            return new Result(st, tag, url, null);
-        } catch (IOException | RuntimeException e) {
-            return new Result(Status.ERROR, null, null, e.getClass().getSimpleName() + ": " + e.getMessage());
-        } finally {
-            if (con != null) con.disconnect();
+    /** 查詢結果轉成 Result（UpdateLookup 讀 github.com 的轉址，不走 API，不受每小時 60 次限制）。 */
+    private Result toResult(String repo, String latest, Throwable err) {
+        if (err != null) {
+            Throwable c = err.getCause() != null ? err.getCause() : err;
+            return new Result(Status.ERROR, null, null, c.getClass().getSimpleName() + ": " + c.getMessage());
         }
+        if (latest == null) {
+            return new Result(Status.NO_RELEASE, null, null, null);
+        }
+        int cmp = compare(latest, strip(current));
+        Status st = cmp > 0 ? Status.NEWER : cmp == 0 ? Status.LATEST : Status.DEV;
+        return new Result(st, latest, "https://github.com/" + repo + "/releases/tag/v" + latest, null);
     }
 
     static String strip(String v) {

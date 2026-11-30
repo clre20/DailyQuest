@@ -27,7 +27,9 @@ public final class PlayerListener implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         load(e.getPlayer());
         Player p = e.getPlayer();
-        if (plugin.settings().updateNotifyOnJoin && !plugin.settings().updateRepository.isEmpty()
+        // 有 HttpHub 時由它統一提醒，避免重複；關閉檢查更新時也不提醒
+        if (plugin.settings().updateNotifyOnJoin && plugin.settings().updateCheckOnStartup && !plugin.settings().updateRepository.isEmpty()
+                && !plugin.getServer().getPluginManager().isPluginEnabled("HttpHub")
                 && p.hasPermission(DqCommand.P_VERSION)) {
             UUID id = p.getUniqueId();
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
