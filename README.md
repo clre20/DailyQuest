@@ -30,6 +30,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
   - 事件第一行先檢查「有沒有線上玩家有這種任務」，沒有就直接返回
   - 距離與在線時間用統計值定時取樣，不監聽玩家移動
   - 記憶體快取＋髒資料標記，定時批次寫入，單一 I/O 執行緒；SQLite（預設）、MySQL 或 YAML 可選；換類型後啟動時自動把舊資料搬過去
+  - 寫入失敗時在同一條執行緒上重試（約 1 分鐘內 5 次，存檔順序不變），已領取的獎勵不會因為一次寫入失敗變回可領；MySQL 斷線時會立即重新連線
 - **管理選單**
   - `/dq admin` 開啟線上玩家列表，左鍵頭顱進入該玩家的面板
   - 面板可切換階級、用 -10／-1／+1／+10 按鈕調整章數、連勝、補簽券，重新抽今天的任務、直接完成任務
@@ -184,6 +185,7 @@ DailyQuest is a daily quest plugin for Paper 26.x. Every day each player draws 1
   - Every event first checks whether any online player has that quest type, and returns right away if not
   - Distance and play time are sampled from statistics on a timer; there's no movement listener
   - In-memory cache with dirty flags, written in batches on one I/O thread; SQLite (default), MySQL or YAML, and data is moved automatically when you switch
+  - Failed writes are retried on the same thread (5 times within about a minute, keeping save order), so a single failed write can't make claimed rewards claimable again; a dropped MySQL connection is re-established right away
 - **Admin menu**
   - `/dq admin` opens a list of online players; left-click a head to open that player's panel
   - The panel switches tiers, adjusts stamps, streak and tickets with -10 / -1 / +1 / +10 buttons, re-rolls today's quests and completes quests
