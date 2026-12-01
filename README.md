@@ -23,7 +23,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
   - 背包滿時物品進入待領取清單，不會掉在地上
   - 當天全部完成、每次蓋章、地圖格子、升階、連勝里程碑都可以設獎勵
 - **防刷**
-  - 自己放置的方塊、石頭生成器產生的方塊再挖掉不算
+  - 自己放置的方塊、石頭生成器產生的方塊再挖掉不算；記號存在區塊資料裡，重開服後仍有效，被活塞推走也會跟著移動（每個區塊上限 `anti-abuse.placed-blocks-per-chunk`）
   - 生怪磚、生怪蛋生出的生物不算；自己丟出的物品撿起不算；創造模式不算
   - 可指定不計算進度的世界
 - **效能**
@@ -178,7 +178,7 @@ DailyQuest is a daily quest plugin for Paper 26.x. Every day each player draws 1
   - If the inventory is full, items go to a pending list instead of dropping on the ground
   - Rewards for finishing every quest of the day, for each stamp, for map squares, for tier-ups and for streak milestones
 - **Anti-farming**
-  - Blocks you placed yourself or blocks from stone generators don't count when mined
+  - Blocks you placed yourself or blocks from stone generators don't count when mined; the marks are stored in the chunk data, so they survive restarts and move with blocks pushed by pistons (per-chunk cap `anti-abuse.placed-blocks-per-chunk`)
   - Mobs from spawners or spawn eggs don't count; picking up items you dropped doesn't count; creative mode doesn't count
   - Worlds can be excluded from progress
 - **Performance**

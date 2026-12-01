@@ -111,7 +111,7 @@ public final class PluginConfig {
 
         ignoreCreative = c.getBoolean("anti-abuse.ignore-creative", true);
         ignorePlacedBlocks = c.getBoolean("anti-abuse.ignore-player-placed-blocks", true);
-        placedCacheSize = clamp(c.getInt("anti-abuse.placed-block-cache-size", 50000), 100, 1_000_000);
+        placedCacheSize = clamp(c.getInt("anti-abuse.placed-blocks-per-chunk", 4096), 64, 16384);
         ignoreSpawnerMobs = c.getBoolean("anti-abuse.ignore-spawner-mobs", true);
         ignoreSpawnEggMobs = c.getBoolean("anti-abuse.ignore-spawn-egg-mobs", true);
         ignoreThrownItems = c.getBoolean("anti-abuse.ignore-thrown-items", true);

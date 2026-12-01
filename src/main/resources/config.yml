@@ -39,10 +39,10 @@ makeup:
 anti-abuse:
   # 創造模式不算任務進度
   ignore-creative: true
-  # 玩家自己放置的方塊再挖掉不算（記錄在記憶體，重開服後清空）
+  # 玩家自己放置的方塊再挖掉不算（記號存在區塊資料裡，重開服後仍有效；活塞推動時記號跟著移動）
   ignore-player-placed-blocks: true
-  # 每個世界最多記錄幾個玩家放置的方塊（超過時忘記最舊的）
-  placed-block-cache-size: 50000
+  # 每個區塊最多記錄幾個玩家放置的方塊（超過時忘記最舊的；64～16384）
+  placed-blocks-per-chunk: 4096
   # 生怪磚生出的生物不算擊殺
   ignore-spawner-mobs: true
   # 生怪蛋生出的生物不算擊殺

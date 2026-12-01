@@ -22,6 +22,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockFormEvent;
+import org.bukkit.event.block.BlockPistonEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -45,7 +48,6 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.event.raid.RaidFinishEvent;
-import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.BrewerInventory;
 import org.bukkit.inventory.ItemStack;
@@ -99,7 +101,6 @@ public final class ProgressListener implements Listener {
 
     public void clear() {
         brewers.clear();
-        placed.clear();
     }
 
     // ------------------------------------------------------------ 方塊
@@ -154,9 +155,31 @@ public final class ProgressListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onWorldUnload(WorldUnloadEvent e) {
-        placed.unloadWorld(e.getWorld().getUID());
+    /** 活塞推動玩家放置的方塊：記號跟著移動，推到別處再挖一樣不算。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPistonExtend(BlockPistonExtendEvent e) {
+        movePlaced(e, e.getBlocks());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPistonRetract(BlockPistonRetractEvent e) {
+        movePlaced(e, e.getBlocks());
+    }
+
+    private void movePlaced(BlockPistonEvent e, java.util.List<Block> blocks) {
+        if (!cfg.ignorePlacedBlocks || blocks.isEmpty()) {
+            return;
+        }
+        // 先全部移除再加到新位置，避免前後相鄰的方塊互相覆蓋
+        java.util.List<Block> moved = new java.util.ArrayList<>();
+        for (Block b : blocks) {
+            if (placed.remove(b)) {
+                moved.add(b);
+            }
+        }
+        for (Block b : moved) {
+            placed.add(b.getRelative(e.getDirection()));
+        }
     }
 
     // ------------------------------------------------------------ 生物

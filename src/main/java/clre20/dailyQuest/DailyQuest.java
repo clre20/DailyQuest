@@ -69,7 +69,7 @@ public final class DailyQuest extends JavaPlugin {
         menus = new Menus(this, data, quest, rewards, settings, messages);
         adminMenus = new AdminMenus(this, menus);
         menus.setAdmin(adminMenus);
-        progressListener = new ProgressListener(quest, new PlacedBlocks(settings.placedCacheSize), settings);
+        progressListener = new ProgressListener(quest, new PlacedBlocks(this, settings.placedCacheSize), settings);
         playerListener = new PlayerListener(this);
         updates = new UpdateChecker(this, settings.updateRepository, messages);
 
