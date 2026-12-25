@@ -477,7 +477,9 @@ public final class QuestService {
     }
 
     public int stampThreshold(PlayerData d) {
-        return Math.max(1, Math.min(cfg.stampThreshold, d.tasks.size()));
+        Tier tier = defs.tier(d.tierId);
+        int base = tier != null && tier.stampThreshold() > 0 ? tier.stampThreshold() : cfg.stampThreshold;
+        return Math.max(1, Math.min(base, d.tasks.size()));
     }
 
     // ------------------------------------------------------------ 領獎
@@ -632,7 +634,7 @@ public final class QuestService {
         }
         d.lastStreakDay = today;
         d.bestStreak = Math.max(d.bestStreak, d.streak);
-        int pos = defs.streak.position(d.streak);
+        int pos = defs.streak.position(d.streak, today);
         msg.send(p, "streak.increased", "streak", String.valueOf(d.streak));
         rewards.give(p, d, defs.streak.rewardAt(pos), "reward.title-streak",
                 "streak", String.valueOf(d.streak), "position", String.valueOf(pos));
@@ -682,6 +684,7 @@ public final class QuestService {
             newStreak = base;
             d.lastStreakDay = d.brokenTo != 0 ? d.brokenTo : today - 1;
         }
+        long patchedFrom = d.brokenFrom;
         d.streak = newStreak;
         d.bestStreak = Math.max(d.bestStreak, newStreak);
         clearBreak(d);
@@ -691,7 +694,7 @@ public final class QuestService {
         play(p, cfg.soundClaim);
         // 只補發被補簽那幾天的路線獎勵；中斷後重新累積的天數當時已經領過，不重複發
         for (int s = prev + 1; s <= base; s++) {
-            int pos = defs.streak.position(s);
+            int pos = defs.streak.position(s, patchedFrom + (s - prev - 1));
             RewardSet r = defs.streak.rewardAt(pos);
             if (!r.isEmpty()) {
                 rewards.give(p, d, r, "reward.title-streak", "streak", String.valueOf(s), "position", String.valueOf(pos));

@@ -14,7 +14,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
   - 目標可以寫材質、生物或標籤（例如 `#minecraft:logs`）
 - **兩條獎勵路線**
   - 進度路線（蓋章地圖）：10 個階級，新手 20 格、每階多 5 格，每一格都能設獎勵，最後一格就是這一階的「底」；蓋滿自動升階，最後一階蓋滿後停住，加入新階級會自動接續
-  - 連勝路線：預設 50 格，可設每隔幾天的固定獎勵與指定天數獎勵，走到底後可選擇重新開始或停住
+  - 連勝路線：預設 50 格，可設每隔幾天的固定獎勵與指定天數獎勵，走到底後可選擇重新開始或停住；也可以設成每月 1 號從第 1 格重新開始（`reset: MONTHLY`）
 - **補簽券**
   - 只是數字，沒有實體物品，不會被複製或交易
   - 連勝中斷時登入提示，玩家自己到連勝路線左鍵補簽；可補天數、補簽期限都可設定
@@ -113,10 +113,11 @@ novice:
 |---|---|
 | `config.yml` | 每日任務數、重抽次數、蓋章門檻、時區、補簽規則、防刷、經濟、儲存方式、選單外觀、更新檢查（自動補齊） |
 | `messages.yml` | 所有文字（繁體中文，自動補齊） |
-| `tiers.yml` | 階級、格數、各格獎勵、該階任務預設獎勵 |
-| `streak.yml` | 連勝路線長度、走到底後的行為、里程碑獎勵 |
+| `tiers.yml` | 階級、格數、各格獎勵、該階任務預設獎勵、該階蓋章門檻（`stamp-threshold`，沒寫用 config.yml 的值） |
+| `streak.yml` | 連勝路線長度、每月重新開始（`reset`）、走到底後的行為、里程碑獎勵 |
 | `rewards.yml` | 當天全部完成、每次蓋章的獎勵 |
 | `tasks.yml` | 各階級的任務池 |
+| `tasks/` | 任務池也可以分檔放在這個資料夾（可再分子資料夾，例如 `tasks/novice/挖礦.yml`），格式跟 `tasks.yml` 一樣，所有檔案會合併；同一個任務 ID 重複時，排在後面的檔案為準。有這個資料夾時就不會再產生預設的 `tasks.yml` |
 
 `config.yml` 主要區段：
 
@@ -142,6 +143,7 @@ novice:
 | `%dailyquest_stamps%`／`%dailyquest_stamps_required%` | 本階章數／需要章數 |
 | `%dailyquest_streak%`／`%dailyquest_best_streak%` | 連勝／最高連勝 |
 | `%dailyquest_completed%`／`%dailyquest_total%` | 今日完成數／任務數 |
+| `%dailyquest_stamp_threshold%` | 今天完成幾個任務就能蓋章（依目前階級） |
 | `%dailyquest_rerolls_left%` | 剩餘重抽 |
 | `%dailyquest_tickets%` | 補簽券 |
 | `%dailyquest_stamped_today%` | 今天是否已蓋章 |
@@ -268,10 +270,11 @@ novice:
 |---|---|
 | `config.yml` | Daily quest count, re-rolls, stamp threshold, time zone, make-up rules, anti-farming, economy, storage, menu look, update checks (auto-filled) |
 | `messages.yml` | All text (Traditional Chinese, auto-filled) |
-| `tiers.yml` | Tiers, square counts, square rewards, default quest rewards per tier |
-| `streak.yml` | Streak path length, what happens at the end, milestone rewards |
+| `tiers.yml` | Tiers, square counts, square rewards, default quest rewards per tier, per-tier stamp threshold (`stamp-threshold`, falls back to config.yml) |
+| `streak.yml` | Streak path length, monthly restart (`reset`), what happens at the end, milestone rewards |
 | `rewards.yml` | Rewards for finishing every quest of the day and for each stamp |
 | `tasks.yml` | Quest pools per tier |
+| `tasks/` | Quest pools can also be split into files in this folder (subfolders allowed, e.g. `tasks/novice/mining.yml`), same format as `tasks.yml`; all files are merged, and when a quest ID repeats the later file wins. When this folder exists, no default `tasks.yml` is created |
 
 Main sections of `config.yml`:
 
@@ -296,6 +299,7 @@ Main sections of `config.yml`:
 | `%dailyquest_tier_id%` / `%dailyquest_tier_index%` | Tier ID / tier number |
 | `%dailyquest_stamps%` / `%dailyquest_stamps_required%` | Stamps in this tier / stamps needed |
 | `%dailyquest_streak%` / `%dailyquest_best_streak%` | Streak / best streak |
+| `%dailyquest_stamp_threshold%` | Quests needed to stamp today (depends on the current tier) |
 | `%dailyquest_completed%` / `%dailyquest_total%` | Quests completed today / quest count |
 | `%dailyquest_rerolls_left%` | Re-rolls left |
 | `%dailyquest_tickets%` | Make-up tickets |

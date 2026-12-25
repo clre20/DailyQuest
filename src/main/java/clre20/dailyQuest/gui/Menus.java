@@ -118,7 +118,7 @@ public final class Menus {
         PlayerData d = dataOf(p);
         if (d == null) return;
         StreakTrack track = defs().streak;
-        int pos = track.displayPosition(d.streak);
+        int pos = track.displayPosition(d.streak, d.lastStreakDay, quest.today());
         int page = Math.min(Math.max(pos, 0), track.length() - 1) / CELLS_PER_PAGE;
         MenuHolder h = new MenuHolder(plugin, MenuHolder.Type.STREAK, page, 0, 54, msg.get("gui.streak.title"));
         renderStreak(d, h);
@@ -311,7 +311,7 @@ public final class Menus {
         Inventory inv = h.getInventory();
         inv.clear();
         StreakTrack track = defs().streak;
-        int pos = track.displayPosition(d.streak);
+        int pos = track.displayPosition(d.streak, d.lastStreakDay, quest.today());
         int pages = (track.length() + CELLS_PER_PAGE - 1) / CELLS_PER_PAGE;
         int page = Math.max(0, Math.min(h.page(), pages - 1));
         h.page(page);
@@ -336,7 +336,7 @@ public final class Menus {
             }
             List<Component> lore = new ArrayList<>(msg.lore("gui.streak.cell-" + state + "-lore"));
             if (last) {
-                lore.addAll(msg.lore(track.loop() ? "gui.streak.final-lore-loop" : "gui.streak.final-lore-stay"));
+                lore.addAll(msg.lore(track.monthly() ? "gui.streak.final-lore-monthly" : track.loop() ? "gui.streak.final-lore-loop" : "gui.streak.final-lore-stay"));
             }
             if (hasReward) {
                 lore.add(msg.itemName("gui.reward-header"));

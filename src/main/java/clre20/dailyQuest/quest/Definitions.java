@@ -28,7 +28,7 @@ import java.util.logging.Logger;
 public final class Definitions {
 
     private static final int MAX_TIERS = 200;
-    private static final int MAX_TASKS_PER_TIER = 500;
+    private static final int MAX_TASKS_PER_TIER = 2000;
 
     public final List<Tier> tiers;
     private final Map<String, Tier> tierById;
@@ -73,14 +73,15 @@ public final class Definitions {
                 Tier t = new Tier(id, list.size(), s.getString("display", id),
                         PluginConfig.material(s.getString("icon"), Material.PAPER), cells,
                         RewardSet.parse(s.getConfigurationSection("task-reward"), where + " task-reward", log),
-                        Map.copyOf(cellRewards));
+                        Map.copyOf(cellRewards),
+                        s.isInt("stamp-threshold") ? Math.max(1, Math.min(28, s.getInt("stamp-threshold"))) : 0);
                 list.add(t);
                 byId.put(id, t);
             }
         }
         if (list.isEmpty()) {
             log.severe(clre20.dailyQuest.config.ConsoleText.t("tiers-empty"));
-            Tier t = new Tier("default", 0, "&fDefault", Material.PAPER, 20, RewardSet.EMPTY, Map.of());
+            Tier t = new Tier("default", 0, "&fDefault", Material.PAPER, 20, RewardSet.EMPTY, Map.of(), 0);
             list.add(t);
             byId.put(t.id(), t);
         }
@@ -183,7 +184,7 @@ public final class Definitions {
         }
         streak = new StreakTrack(length, loop, interval,
                 RewardSet.parse(streakYml.getConfigurationSection("interval-reward"), "streak.yml interval-reward", log),
-                Map.copyOf(dayRewards));
+                Map.copyOf(dayRewards), "MONTHLY".equalsIgnoreCase(streakYml.getString("reset", "NONE")));
 
         allComplete = RewardSet.parse(rewardsYml.getConfigurationSection("all-complete"), "rewards.yml all-complete", log);
         everyStamp = RewardSet.parse(rewardsYml.getConfigurationSection("every-stamp"), "rewards.yml every-stamp", log);

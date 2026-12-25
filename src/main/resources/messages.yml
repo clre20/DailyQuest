@@ -230,6 +230,8 @@ gui:
       - '&d最後一格：走到這裡後從第 1 格重新開始'
     final-lore-stay:
       - '&d最後一格'
+    final-lore-monthly:
+      - '&d最後一格：每月 1 號從第 1 格重新開始'
     info:
       name: '&6連勝'
       lore:
@@ -427,12 +429,16 @@ console:
   tier-invalid: "tiers.yml：階級「{tier}」格式錯誤"
   cell-reward-range: "{where}：cell-rewards 的「{key}」不在 1 到 {max} 之間"
   tiers-empty: "tiers.yml 沒有可用的階級，改用一個預設階級"
-  task-tier-unknown: "tasks.yml：階級「{tier}」不在 tiers.yml 裡，已略過"
-  task-too-many: "tasks.yml 的 {tier} 超過 {max} 個任務，多的不使用"
+  task-tier-unknown: "任務池：階級「{tier}」不在 tiers.yml 裡，已略過"
+  task-too-many: "任務池的 {tier} 超過 {max} 個任務，多的不使用"
+  task-duplicate: "{file}：階級「{tier}」的任務「{id}」重複，改用這個檔案的內容"
+  task-file-broken: "{file} 格式錯誤，已略過：{reason}"
+  task-folder-unreadable: "無法讀取 tasks 資料夾：{reason}"
+  task-folder-too-many: "tasks 資料夾超過 {max} 個檔案，多的不讀取"
   task-id-invalid: "{where}：任務 ID 格式錯誤"
   task-type-unknown: "{where}：無法辨識的類型「{type}」"
   task-no-target: "{where}：沒有可用的目標，已略過這個任務"
-  tier-no-task: "tasks.yml：階級「{tier}」沒有任何任務"
+  tier-no-task: "任務池：階級「{tier}」沒有任何任務"
   day-reward-range: "streak.yml：day-rewards 的「{key}」不在 1 到 {max} 之間"
   unknown-tag: "{where}：無法辨識的標籤「{value}」"
   unknown-material: "{where}：無法辨識的物品「{value}」"

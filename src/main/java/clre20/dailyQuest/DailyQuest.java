@@ -174,7 +174,7 @@ public final class DailyQuest extends JavaPlugin {
         clre20.dailyQuest.config.ConsoleText.bind(loadedMessages);
         messages = new Messages(loadedMessages, YamlFiles.loadDefaults(this, "messages.yml"));
         YamlConfiguration tiers = YamlFiles.loadUserFile(this, "tiers.yml");
-        YamlConfiguration tasks = YamlFiles.loadUserFile(this, "tasks.yml");
+        YamlConfiguration tasks = clre20.dailyQuest.config.TaskFiles.load(this);
         YamlConfiguration streak = YamlFiles.loadUserFile(this, "streak.yml");
         YamlConfiguration rewardsYml = YamlFiles.loadUserFile(this, "rewards.yml");
         defs = new Definitions(tiers, tasks, streak, rewardsYml, getLogger());

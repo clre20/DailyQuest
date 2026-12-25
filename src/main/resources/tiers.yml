@@ -9,6 +9,8 @@
 #  cells        這一階要蓋幾個章才升階
 #  task-reward  這一階任務的預設完成獎勵（任務自己有 reward 時以任務為主）
 #  cell-rewards 蓋到第幾格時給的獎勵（可不設）；最後一格就是這一階的「底」
+#  stamp-threshold 這一階每天完成幾個任務就能蓋章（可不設，1～28，不超過每天任務數）；
+#               沒寫就用 config.yml 的 daily.stamp-threshold
 #
 #  獎勵格式（可混搭，都可省略）：
 #    money: 100            錢（Vault）

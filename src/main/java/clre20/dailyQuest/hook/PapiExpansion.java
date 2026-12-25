@@ -69,6 +69,7 @@ public final class PapiExpansion extends PlaceholderExpansion {
             case "best_streak" -> String.valueOf(d.bestStreak);
             case "completed" -> String.valueOf(d.completedCount());
             case "total" -> String.valueOf(d.tasks.size());
+            case "stamp_threshold" -> String.valueOf(q.stampThreshold(d));
             case "rerolls_left" -> String.valueOf(q.rerollsLeft(d));
             case "tickets" -> String.valueOf(d.tickets);
             case "stamped_today" -> String.valueOf(d.lastStampDay == q.today());
