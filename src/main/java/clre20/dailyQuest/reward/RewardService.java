@@ -46,6 +46,14 @@ public final class RewardService {
      *
      * @param titleKey 聊天室標題的訊息鍵（例如 reward.title-task）
      */
+    /** 獎勵裡的錢與第二貨幣現在都發得出去；發不出去時任務不要標成已領取。 */
+    public boolean canPay(RewardSet r) {
+        if (r == null || r.isEmpty()) {
+            return true;
+        }
+        return (r.money <= 0 || eco.moneyReady()) && (r.currency <= 0 || eco.currencyReady());
+    }
+
     public void give(Player p, PlayerData d, RewardSet r, String titleKey, String... kv) {
         if (r == null || r.isEmpty()) {
             return;
@@ -68,7 +76,8 @@ public final class RewardService {
                         d.pending.add(Base64.getEncoder().encodeToString(rest.serializeAsBytes()));
                         stored = true;
                     } else {
-                        p.getWorld().dropItemNaturally(p.getLocation(), rest);
+                        // 只有本人撿得到，避免別人搶走
+                        p.getWorld().dropItemNaturally(p.getLocation(), rest).setOwner(p.getUniqueId());
                     }
                 }
             }

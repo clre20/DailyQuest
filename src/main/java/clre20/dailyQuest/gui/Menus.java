@@ -407,7 +407,8 @@ public final class Menus {
             case MAIN_CLAIM_ALL -> {
                 int n = quest.claimAll(p, d);
                 if (n == 0) {
-                    msg.send(p, "claim.nothing");
+                    boolean left = d.tasks.stream().anyMatch(t -> t.completed && !t.claimed);
+                    msg.send(p, left ? "claim.unavailable" : "claim.nothing");
                     quest.play(p, cfg.soundError);
                 }
                 renderMain(p, d, h.getInventory());
@@ -429,8 +430,12 @@ public final class Menus {
                     if (slots[i] != slot) continue;
                     DailyTask t = d.tasks.get(i);
                     if (t.completed) {
-                        if (quest.claim(p, d, i) == QuestService.ClaimResult.ALREADY) {
+                        QuestService.ClaimResult r = quest.claim(p, d, i);
+                        if (r == QuestService.ClaimResult.ALREADY) {
                             msg.send(p, "claim.already");
+                        } else if (r == QuestService.ClaimResult.UNAVAILABLE) {
+                            msg.send(p, "claim.unavailable");
+                            quest.play(p, cfg.soundError);
                         }
                         renderMain(p, d, h.getInventory());
                     } else if (quest.rerollsLeft(d) <= 0) {

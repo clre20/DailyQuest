@@ -49,6 +49,8 @@ public final class PlayerData {
     public long lastSeenDay;
 
     // ---- 不存檔 ----
+    /** 換日時已完成但沒領的任務 key，換日後由 QuestService 補發。 */
+    public final transient List<String> carryOver = new ArrayList<>();
     public transient boolean dirty;
     public transient long activeMask;
     /** 取樣類任務上次的統計值；-1＝還沒取樣。索引是 TaskType.ordinal()。 */

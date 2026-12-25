@@ -56,6 +56,35 @@ public final class Economies {
         return vault;
     }
 
+    /**
+     * 錢現在發得出去。沒啟用、或根本沒裝 Vault（設定上就不發錢）都算可以，照舊略過並在後台警告；
+     * 有裝 Vault 但經濟插件還沒註冊（暫時性問題）才算發不出去。
+     */
+    public boolean moneyReady() {
+        if (!cfg.vault || Bukkit.getPluginManager().getPlugin("Vault") == null) {
+            return true;
+        }
+        return vault() != null;
+    }
+
+    /**
+     * 第二貨幣現在發得出去。沒啟用、或沒裝 ExcellentEconomy 也沒設備用指令（設定上就不發）都算可以；
+     * 有設定來源但暫時呼叫不到才算發不出去。
+     */
+    public boolean currencyReady() {
+        if (!cfg.currencyEnabled) {
+            return true;
+        }
+        boolean hasFallback = cfg.currencyFallbackCommand != null && !cfg.currencyFallbackCommand.isBlank();
+        if (hasFallback) {
+            return true;
+        }
+        if (!"EXCELLENT_ECONOMY".equals(cfg.currencyProvider) || Bukkit.getPluginManager().getPlugin("ExcellentEconomy") == null) {
+            return true;
+        }
+        return resolveExcellent();
+    }
+
     public boolean depositMoney(Player p, double amount) {
         VaultBridge eco = vault();
         if (eco == null) {

@@ -67,6 +67,10 @@ public final class QuestService {
                 repairTasks(d);
             }
             recomputeMask(d);
+            Player p = Bukkit.getPlayer(d.uuid);
+            if (p != null) {
+                payCarryOver(p, d);
+            }
         }
     }
 
@@ -119,6 +123,7 @@ public final class QuestService {
                 Player p = Bukkit.getPlayer(d.uuid);
                 if (p != null) {
                     msg.send(p, "daily.reset");
+                    payCarryOver(p, d);
                 }
             }
         }
@@ -145,6 +150,7 @@ public final class QuestService {
             repairTasks(d);
         }
         recomputeMask(d);
+        payCarryOver(p, d);
     }
 
     public void onQuit(UUID uuid) {
@@ -193,6 +199,12 @@ public final class QuestService {
             d.rerollsUsed = 0;
             d.allCompleteGiven = false;
             d.seenToday.clear();
+            // 已完成但還沒領的獎勵先記下來，換日後補發，不讓它跟著任務一起消失
+            for (DailyTask t : d.tasks) {
+                if (t.completed && !t.claimed) {
+                    d.carryOver.add(t.key);
+                }
+            }
             d.tasks.clear();
             for (TaskDef t : pick(defs.pool(tier.id()), cfg.tasksPerDay, d.seenToday)) {
                 d.tasks.add(new DailyTask(t.key()));
@@ -470,7 +482,7 @@ public final class QuestService {
 
     // ------------------------------------------------------------ 領獎
 
-    public enum ClaimResult { OK, NOT_DONE, ALREADY, INVALID }
+    public enum ClaimResult { OK, NOT_DONE, ALREADY, INVALID, UNAVAILABLE }
 
     public ClaimResult claim(Player p, PlayerData d, int index) {
         if (index < 0 || index >= d.tasks.size()) {
@@ -479,10 +491,14 @@ public final class QuestService {
         DailyTask t = d.tasks.get(index);
         if (!t.completed) return ClaimResult.NOT_DONE;
         if (t.claimed) return ClaimResult.ALREADY;
-        t.claimed = true;
-        d.dirty = true;
         TaskDef def = defs.task(t.key);
         RewardSet reward = rewardOf(def, t.key);
+        if (!rewards.canPay(reward)) {
+            // 錢或第二貨幣發不出去：維持未領取，玩家之後還能再領
+            return ClaimResult.UNAVAILABLE;
+        }
+        t.claimed = true;
+        d.dirty = true;
         play(p, cfg.soundClaim);
         rewards.give(p, d, reward, "reward.title-task", "task", def == null ? t.key : taskName(def));
         return ClaimResult.OK;
@@ -494,6 +510,30 @@ public final class QuestService {
         }
         Tier tier = defs.tier(def != null ? def.tierId() : tierOfKey(key));
         return tier == null ? RewardSet.EMPTY : tier.taskReward();
+    }
+
+    /** 補發換日前已完成但沒領的任務獎勵（經濟暫時不能用的留到下次再發）。 */
+    public void payCarryOver(Player p, PlayerData d) {
+        if (d.carryOver.isEmpty()) {
+            return;
+        }
+        int paid = 0;
+        java.util.Iterator<String> it = d.carryOver.iterator();
+        while (it.hasNext()) {
+            String key = it.next();
+            TaskDef def = defs.task(key);
+            RewardSet reward = rewardOf(def, key);
+            if (!rewards.canPay(reward)) {
+                continue;
+            }
+            it.remove();
+            rewards.give(p, d, reward, "reward.title-carry-over", "task", def == null ? key : taskName(def));
+            paid++;
+        }
+        if (paid > 0) {
+            d.dirty = true;
+            msg.send(p, "daily.carry-over", "count", String.valueOf(paid));
+        }
     }
 
     /** 一次領取所有已完成的任務獎勵。 */
@@ -649,8 +689,8 @@ public final class QuestService {
         msg.send(p, "streak.patched", "cost", String.valueOf(cost), "streak", String.valueOf(newStreak),
                 "tickets", String.valueOf(d.tickets));
         play(p, cfg.soundClaim);
-        // 補回中間經過的路線獎勵
-        for (int s = prev + 1; s <= newStreak; s++) {
+        // 只補發被補簽那幾天的路線獎勵；中斷後重新累積的天數當時已經領過，不重複發
+        for (int s = prev + 1; s <= base; s++) {
             int pos = defs.streak.position(s);
             RewardSet r = defs.streak.rewardAt(pos);
             if (!r.isEmpty()) {
@@ -666,6 +706,10 @@ public final class QuestService {
         d.day = 0;
         rollover(d);
         recomputeMask(d);
+        Player p = Bukkit.getPlayer(d.uuid);
+        if (p != null) {
+            payCarryOver(p, d);
+        }
     }
 
     public boolean adminComplete(Player p, PlayerData d, int index) {

@@ -50,6 +50,7 @@ help:
 
 daily:
   reset: '&e新的一天開始了！今天的任務已經更新，輸入 &6/dq &e查看。'
+  carry-over: '&a昨天完成但還沒領的 &f%count% &a個任務獎勵已經自動發給你。'
 
 progress:
   actionbar: '&e%task% &7(&f%progress%&7/&f%amount%&7)'
@@ -61,6 +62,7 @@ task:
 claim:
   already: '&7這個任務的獎勵已經領過了。'
   nothing: '&7目前沒有可以領取的任務獎勵。'
+  unavailable: '&c獎勵暫時發不出去（經濟插件沒有回應），任務維持未領取，請稍後再領。'
 
 reroll:
   success: '&a已重抽為：&f%task% &7（今天還剩 %left% 次）'
@@ -90,6 +92,7 @@ streak:
 
 reward:
   title-task: '&a獲得任務獎勵 &7- &f%task%'
+  title-carry-over: '&a補發昨天的任務獎勵 &7- &f%task%'
   title-all-complete: '&6&l今天的任務全部完成！&a獲得額外獎勵：'
   title-stamp: '&6蓋章獎勵：'
   title-cell: '&6%tier% &6第 %cell% 格獎勵：'
