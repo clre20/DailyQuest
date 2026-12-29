@@ -392,6 +392,25 @@ public final class QuestService {
         }
     }
 
+    /** 自訂事件任務（CUSTOM）：由 /dq admin progress 推進；回傳有沒有推進到任何任務。 */
+    public boolean progressCustom(Player p, String key, int amount) {
+        if (amount <= 0 || key == null) return false;
+        PlayerData d = eligible(p, TaskType.CUSTOM);
+        if (d == null) return false;
+        String k = key.toLowerCase(java.util.Locale.ROOT);
+        boolean any = false;
+        for (int i = 0; i < d.tasks.size(); i++) {
+            DailyTask t = d.tasks.get(i);
+            if (t.completed) continue;
+            TaskDef def = defs.task(t.key);
+            if (def != null && def.type() == TaskType.CUSTOM && def.matches(k)) {
+                add(p, d, t, def, amount);
+                any = true;
+            }
+        }
+        return any;
+    }
+
     /** 取樣類任務：比較統計值差距，換算成單位（格／分鐘）。 */
     public void sample(Player p) {
         PlayerData d = data.get(p.getUniqueId());

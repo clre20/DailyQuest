@@ -10,7 +10,8 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
 - **每日任務**
   - 每天依權重抽出 10 個不重複的任務（數量可設定），台灣時間 00:00 重置（時區與時間可設定）
   - 每天 5 次重抽，一次換一個任務，換成同一階的其他任務；當天出現過或完成過的任務不會再抽到
-  - 34 種任務類型：挖掘、放置、收成、擊殺、合成、熔煉、釣魚、繁殖、馴服、剪毛、擠奶、交易、附魔、鐵砧、鍛造、釀造、吃喝、拾取、射箭、投擲、經驗、升級、跳躍、睡覺、突襲、行走、衝刺、游泳、攀爬、搭船、礦車、騎乘、鞘翅、在線時間
+  - 35 種任務類型：挖掘、放置、收成、擊殺、合成、熔煉、釣魚、繁殖、馴服、剪毛、擠奶、交易、附魔、鐵砧、鍛造、釀造、吃喝、拾取、射箭、投擲、經驗、升級、跳躍、睡覺、突襲、行走、衝刺、游泳、攀爬、搭船、礦車、騎乘、鞘翅、在線時間，以及自訂事件（`CUSTOM`）
+  - 自訂事件任務：`targets` 寫事件名稱（小寫英數、`_`、`.`、`-`），由其他插件或 Skript 執行 `/dq admin progress <玩家> <事件> [數量]` 推進；後台執行時不回訊息
   - 目標可以寫材質、生物或標籤（例如 `#minecraft:logs`）
 - **兩條獎勵路線**
   - 進度路線（蓋章地圖）：10 個階級，新手 20 格、每階多 5 格，每一格都能設獎勵，最後一格就是這一階的「底」；蓋滿自動升階，最後一階蓋滿後停住，加入新階級會自動接續
@@ -60,6 +61,7 @@ DailyQuest 是 Paper 26.x 的每日任務插件。玩家每天從自己所在階
 | `/dq admin setstamps <玩家> <數量>` | 設定本階章數 | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin setstreak <玩家> <天數>` | 設定連勝 | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin ticket <give\|take\|set> <玩家> <數量>` | 補簽券 | 玩家／後台 | `dailyquest.admin.manage` | OP |
+| `/dq admin progress <玩家> <事件> [數量]` | 推進自訂事件（CUSTOM）任務（線上玩家） | 玩家／後台 | `dailyquest.admin.manage` | OP |
 | `/dq admin itemstring` | 取得手上物品的獎勵字串 | 玩家 | `dailyquest.admin.manage` | OP |
 
 > `/dq` 是 `/dailyquest` 的別名。`dailyquest.admin` 包含所有權限。離線玩家也能用 `info`、`settier`、`setstamps`、`setstreak`、`ticket`（必須曾經進過伺服器）。
@@ -167,7 +169,8 @@ DailyQuest is a daily quest plugin for Paper 26.x. Every day each player draws 1
 - **Daily quests**
   - 10 unique quests drawn by weight every day (count configurable), reset at 00:00 Taiwan time (time zone and time configurable)
   - 5 re-rolls a day, each swapping one quest for another from the same tier; quests already shown or completed that day won't come back
-  - 34 quest types: mine, place, harvest, kill, craft, smelt, fish, breed, tame, shear, milk, trade, enchant, anvil, smithing, brew, eat/drink, pick up, shoot, throw, experience, level up, jump, sleep, raid, walk, sprint, swim, climb, boat, minecart, ride, elytra and play time
+  - 35 quest types: mine, place, harvest, kill, craft, smelt, fish, breed, tame, shear, milk, trade, enchant, anvil, smithing, brew, eat/drink, pick up, shoot, throw, experience, level up, jump, sleep, raid, walk, sprint, swim, climb, boat, minecart, ride, elytra, play time and custom events (`CUSTOM`)
+  - Custom event quests: put event names in `targets` (lowercase letters, digits, `_`, `.`, `-`); other plugins or Skript advance them with `/dq admin progress <player> <event> [amount]` (silent when run from console)
   - Targets can be materials, mobs or tags (e.g. `#minecraft:logs`)
 - **Two reward paths**
   - Progress path (stamp map): 10 tiers, 20 squares for Novice and 5 more per tier; every square can have a reward, and the last square is the tier's finale. A full map moves you up automatically; the last tier stops when full, and newly added tiers continue on from it
@@ -217,6 +220,7 @@ DailyQuest is a daily quest plugin for Paper 26.x. Every day each player draws 1
 | `/dq admin setstamps <player> <amount>` | Set stamps in the current tier | Player / Console | `dailyquest.admin.manage` | OP |
 | `/dq admin setstreak <player> <days>` | Set the streak | Player / Console | `dailyquest.admin.manage` | OP |
 | `/dq admin ticket <give\|take\|set> <player> <amount>` | Make-up tickets | Player / Console | `dailyquest.admin.manage` | OP |
+| `/dq admin progress <player> <event> [amount]` | Advance custom event (CUSTOM) quests (online players) | Player / Console | `dailyquest.admin.manage` | OP |
 | `/dq admin itemstring` | Get the reward string of the item in your hand | Player | `dailyquest.admin.manage` | OP |
 
 > `/dq` is an alias of `/dailyquest`. `dailyquest.admin` includes every permission. Offline players work with `info`, `settier`, `setstamps`, `setstreak` and `ticket` (they must have joined before).

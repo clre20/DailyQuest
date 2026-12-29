@@ -46,6 +46,7 @@ help:
     - '&e/%label% admin setstamps <玩家> <數量> &7- 設定本階章數'
     - '&e/%label% admin setstreak <玩家> <天數> &7- 設定連勝天數'
     - '&e/%label% admin ticket <give|take|set> <玩家> <數量> &7- 補簽券'
+    - '&e/%label% admin progress <玩家> <事件> [數量] &7- 推進自訂（CUSTOM）任務（線上）'
     - '&e/%label% admin itemstring &7- 取得手上物品的獎勵字串'
 
 daily:
@@ -360,6 +361,8 @@ admin:
   state-done: '&a已完成'
   state-claimed: '&8已領取'
   reset: '&a已重新抽 %player% 今天的任務。'
+  progressed: '&a已推進 %player% 的自訂任務 &e%key% &a+%amount%。'
+  progress-none: '&7%player% 今天沒有進行中的 &e%key% &7任務。'
   completed: '&a已完成 %player% 的第 %index% 個任務。'
   complete-failed: '&c第 %index% 個任務不存在或已經完成。'
   unknown-tier: '&c找不到階級 &e%tier%&c。'

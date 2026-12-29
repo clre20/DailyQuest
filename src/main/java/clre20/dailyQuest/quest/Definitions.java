@@ -121,6 +121,7 @@ public final class Definitions {
                 }
                 Set<Material> mats = null;
                 Set<EntityType> ents = null;
+                Set<String> keys = null;
                 List<String> targets = s.getStringList("targets");
                 if (!targets.isEmpty()) {
                     if (type.target == TaskType.Target.MATERIAL) {
@@ -135,7 +136,20 @@ public final class Definitions {
                             log.warning(clre20.dailyQuest.config.ConsoleText.t("task-no-target", "where", where));
                             continue;
                         }
+                    } else if (type.target == TaskType.Target.KEY) {
+                        keys = new java.util.HashSet<>();
+                        for (String k : targets) {
+                            String key = k == null ? "" : k.trim().toLowerCase(java.util.Locale.ROOT);
+                            if (validKey(key)) {
+                                keys.add(key);
+                            }
+                        }
                     }
+                }
+                if (type.target == TaskType.Target.KEY && (keys == null || keys.isEmpty())) {
+                    // 自訂任務一定要寫事件名稱，不然永遠不會推進
+                    log.warning(clre20.dailyQuest.config.ConsoleText.t("task-no-target", "where", where));
+                    continue;
                 }
                 if (type == TaskType.BREAK_BLOCK || type == TaskType.HARVEST) {
                     if (mats == null) {
@@ -147,7 +161,8 @@ public final class Definitions {
                 int amount = Math.max(1, Math.min(1_000_000_000, s.getInt("amount", 1)));
                 RewardSet reward = s.isConfigurationSection("reward")
                         ? RewardSet.parse(s.getConfigurationSection("reward"), where + " reward", log) : null;
-                TaskDef def = new TaskDef(tierId + "/" + id, tierId, id, type, mats, ents, amount,
+                TaskDef def = new TaskDef(tierId + "/" + id, tierId, id, type, mats, ents,
+                        keys == null ? null : java.util.Set.copyOf(keys), amount,
                         s.getString("display", id),
                         PluginConfig.material(s.getString("icon"), Material.PAPER),
                         Math.max(1, Math.min(10000, s.getInt("weight", 1))), reward);
@@ -225,6 +240,11 @@ public final class Definitions {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** 自訂事件名稱：小寫英數、底線、點、減號，1～64 字。 */
+    static boolean validKey(String key) {
+        return key.matches("[a-z0-9_.-]{1,64}");
     }
 
     private static Set<Material> parseMaterials(List<String> targets, TaskType type, String where, Logger log) {

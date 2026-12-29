@@ -38,7 +38,7 @@ public final class DqCommand implements TabExecutor {
 
     private static final int MAX_NUMBER = 1_000_000;
     private static final List<String> ADMIN_SUBS = List.of("info", "reset", "complete", "settier", "setstamps",
-            "setstreak", "ticket", "itemstring");
+            "setstreak", "ticket", "itemstring", "progress");
 
     private final DailyQuest plugin;
 
@@ -195,6 +195,25 @@ public final class DqCommand implements TabExecutor {
                 }
                 modify(s, name, d -> quest().adminSetTier(d, tier), () ->
                         msg().send(s, "admin.set-tier", "player", name, "tier", tier.display()));
+            }
+            case "progress" -> {
+                // /dq admin progress <玩家> <事件> [數量]：推進 CUSTOM 任務；後台執行時不回訊息（腳本常常呼叫，避免洗後台）
+                if (args.length < 4) {
+                    msg().sendList(s, "help.admin-commands", "label", label);
+                    return;
+                }
+                Integer n = args.length > 4 ? number(s, args, 4, 1, MAX_NUMBER) : Integer.valueOf(1);
+                if (n == null) return;
+                Player target = Bukkit.getPlayerExact(name);
+                if (target == null) {
+                    if (s instanceof Player) msg().send(s, "general.player-not-online", "player", name);
+                    return;
+                }
+                boolean any = quest().progressCustom(target, args[3], n);
+                if (s instanceof Player) {
+                    msg().send(s, any ? "admin.progressed" : "admin.progress-none", "player", target.getName(),
+                            "key", args[3], "amount", String.valueOf(n));
+                }
             }
             case "setstamps" -> {
                 Integer n = number(s, args, 3, 0, MAX_NUMBER);

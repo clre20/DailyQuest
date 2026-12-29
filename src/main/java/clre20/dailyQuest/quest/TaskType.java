@@ -42,9 +42,11 @@ public enum TaskType {
     MINECART(100, Statistic.MINECART_ONE_CM),
     RIDE(100, Statistic.HORSE_ONE_CM, Statistic.PIG_ONE_CM, Statistic.STRIDER_ONE_CM),
     ELYTRA(100, Statistic.AVIATE_ONE_CM),
-    PLAYTIME(1200, Statistic.PLAY_ONE_MINUTE);
+    PLAYTIME(1200, Statistic.PLAY_ONE_MINUTE),
+    // 自訂事件：targets 寫事件名稱，由其他插件或腳本用 /dq admin progress <玩家> <事件> [數量] 推進
+    CUSTOM(Target.KEY);
 
-    public enum Target { MATERIAL, ENTITY, NONE }
+    public enum Target { MATERIAL, ENTITY, NONE, KEY }
 
     private static final TaskType[] VALUES = values();
     public static final long SAMPLED_MASK;

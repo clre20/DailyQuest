@@ -12,10 +12,11 @@ import java.util.Set;
  * @param key       「階級ID/任務ID」，存進玩家資料
  * @param materials 目標材質；null＝任何
  * @param entities  目標生物；null＝任何
+ * @param keys      自訂事件名稱（CUSTOM，小寫）；null＝非自訂任務
  * @param reward    自訂獎勵；null＝用階級預設
  */
 public record TaskDef(String key, String tierId, String id, TaskType type,
-                      Set<Material> materials, Set<EntityType> entities,
+                      Set<Material> materials, Set<EntityType> entities, Set<String> keys,
                       int amount, String display, Material icon, int weight, RewardSet reward) {
 
     public boolean matches(Material m) {
@@ -24,5 +25,9 @@ public record TaskDef(String key, String tierId, String id, TaskType type,
 
     public boolean matches(EntityType e) {
         return entities == null || (e != null && entities.contains(e));
+    }
+
+    public boolean matches(String key) {
+        return keys != null && key != null && keys.contains(key);
     }
 }
